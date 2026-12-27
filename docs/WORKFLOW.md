@@ -9,35 +9,44 @@ session acting as the planner. The **gate-lead** and the **engineer** are the tw
 
 ## The picture
 
+**The whole feature.** The three coloured boxes are the only places where it waits for you.
+
 ```mermaid
 flowchart TD
-    A["You have an idea or a problem"] --> B["/team-kit:arc-prep (optional)<br/>gather the facts: what exists, what a change would touch"]
-    B --> C["/team-kit:solo-arc &lt;what you want&gt;"]
-    A --> C
-    C --> D["Solo asks questions and writes the spec<br/>(your requirements, in your words)"]
-    D --> E{"You: is this the right scope?"}
-    E -- no --> D
-    E -- yes --> F["Solo splits the work into gates<br/>and writes the plan"]
-    F --> G{"You: may it build?"}
-    G -- no --> F
-    G -- yes --> H["Solo starts two sub-agents for the gate:<br/>gate-lead and engineer"]
+    A["arc-prep (optional): gather the facts"] --> B["solo-arc: questions, then the spec"]
+    B --> C(["You approve the scope"])
+    C --> D["Solo splits the work into gates"]
+    D --> E(["You approve the build"])
+    E --> F["Gate 1"]
+    F --> G["Gate 2 ..."]
+    G --> H["Final check against your requirements"]
+    H --> I(["You decide the merge"])
 
-    subgraph GATE["One gate (repeats for every gate)"]
-        H --> I["gate-lead reads the code and writes the contract:<br/>what must be true when the gate is done"]
-        I --> J["engineer reads it, may object,<br/>then writes its plan for the code"]
-        J --> K{"gate-lead: is the plan good?"}
-        K -- no --> J
-        K -- yes --> L["engineer builds:<br/>a failing test, then the code"]
-        L --> M["gate-lead checks the result itself:<br/>runs the tests, reads the changes"]
-        M -- problems --> L
-        M -- pass --> N["Solo reads the changes itself<br/>and closes the gate"]
-    end
+    classDef you fill:#f6d365,stroke:#8a6d00,color:#222;
+    class C,E,I you;
+```
 
-    N --> O{"More gates?"}
-    O -- yes --> H
-    O -- no --> P["Final check of the whole feature<br/>against your requirements"]
-    P --> Q{"You: merge?"}
-    Q -- yes --> R["Merged. Lessons go on the list."]
+**Inside one gate.** This repeats for every gate, without you.
+
+```mermaid
+sequenceDiagram
+    participant S as Solo (planner)
+    participant L as Gate-lead
+    participant E as Engineer
+
+    S->>L: brief for the gate
+    S->>E: brief for the gate
+    L->>E: contract (what must be true)
+    E-->>L: objection, if any
+    E->>L: plan for the code
+    L-->>E: plan accepted
+    Note over E: builds (failing test, then code)
+    E->>L: built
+    Note over L: runs the tests and reads the changes itself
+    L-->>E: problems to fix
+    E->>L: fixed
+    L->>S: gate passes
+    Note over S: reads the changes itself, closes the gate
 ```
 
 ## The same thing in words
