@@ -15,6 +15,9 @@ This plugin deals with both, and with a third problem that comes with long work:
 - **Records** keep the plan, the decisions and the check results in files that sit above your repositories,
   so work that touches several of them stays on track.
 
+It is one Claude Code plugin: 3 hooks for the guards, 5 agents and 17 skills for the team, and a setup step
+for the sandbox settings.
+
 ![A real session on a small test project, replayed and shortened](docs/demo.gif)
 
 ## Install
