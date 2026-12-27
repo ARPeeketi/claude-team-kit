@@ -5,7 +5,7 @@ paths:
 # Test work — discipline (the ONE home of the running law; each repo's baseline = its rules file's TEST TRUTH; the proof catalogue — which tests a change owes · mutants · fixtures · a proof's reach · deriving the set — is the `gate-mutation` skill; law `.claude/rules/rules-files.md`; history: `records/canon/rules_history/test-discipline_{changes,history}.md`)
 
 ## Running
-- [td-1] Log a run through `records/tools/run_tests.py` (COMMAND SHAPE item 4) and read the log — never piped (SIGPIPE; hook-enforced); debug one test `-xvs` first (root CLAUDE.md).
+- [td-1] Log a run through `records/tools/run_tests.py` (COMMAND SHAPE item 4) and read the log — never piped (SIGPIPE; the git guard denies it); debug one test `-xvs` first (the project's CLAUDE.md).
 - [td-2] A WRAPPER'S EXIT CODE IS NOT THE TEST RESULT (`nohup … &` returns 0 at detach) — read the SUMMARY LINE from the log.
 - [td-3] The whole suite runs ONCE per GATE, at its final task, by the ENGINEER (whoever last changed a repo owns the one run); per task: the RED + the DERIVED touched-coverage set. A recorded whole-suite / integration run (log + the commit of every repo it ran against + the environment) is CITED, never repeated; a re-run names its reason; the gate's run is green at its FINAL sha — a RED record + a tests-only fix needs the re-run, a GREEN record + a tests-only fix touching no shared helper only that fix's set. Implementers run only the RED check + their task's file (a mutant worker: the rows its brief names, `gate-mutation`); reviewers never run tests.
 - [td-4] EVERY measuring run (bed · RED · derived set · mutants · whole suite) runs in a DETACHED worktree at the committed sha, never the checkout being edited; its log records LOCUS + `git status` at start AND end. A run that read a tree edited mid-run is DISCARDED, never argued.
@@ -13,7 +13,7 @@ paths:
 - [td-6] THE BASELINE IS THE REPO'S TEST TRUTH BLOCK (`.claude/rules/<repo>.md`): command · counts at `repo@sha` · named failures/skips. Never re-derive ad hoc; a differing count is a FINDING. Report flags `-rsf` (a second `-r` replaces the first).
 - [td-7] Tests pin WIRING, not the quality of a swappable input ("would it change if the data or the trained artifact were replaced?" ⇒ mis-scoped; a number measured on one particular input never enters an assertion — it is a config value with a default, measured in a bed) · a T0 tier runs ALWAYS, WHOLE · a tier over budget is SPLIT, never skipped or moved whole.
 - [td-8] Tests are tests, not runs: an outcome a real run reaches only sometimes is made TRUE by a declared input (the outcome true at start) + a CONTROL on the original input that must stay false; what a real run produces belongs to the bed.
-- [td-9] A non-vacuity assert reads the MECHANISM's own output, never the raw input (a dead mechanism leaves an input-side assert green); green ≠ the named property (harness reach · isolation-run · regime): root CLAUDE.md.
+- [td-9] A non-vacuity assert reads the MECHANISM's own output, never the raw input (a dead mechanism leaves an input-side assert green); green ≠ the named property (harness reach · isolation-run · regime): the project's CLAUDE.md.
 - [td-10] Tests use PRODUCTION config values; after a config change grep tests for old values.
 - [td-11] A standing skip hides everything it covers incl. its own justification — re-derive an old skip's CAUSE; expect the rows under a removed skip to FAIL.
 

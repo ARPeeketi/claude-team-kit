@@ -53,7 +53,7 @@ tick that will not arm, a ring that errors ⇒ BLOCKED-ON to the client, never a
 - freeze a row because a prep pack proposed it, or cite a prep pack as acceptance authority (§4.2).
 - freeze a RULED clause that does not QUOTE the client words carrying it — a clause with no quote is YOUR
   proposal: ASK it, with its consequence in one sentence, before the freeze.
-- edit MEMORY.md or root/global CLAUDE.md as a SECONDARY; as PRIMARY, the root-CLAUDE.md DIET and the MEMORY
+- edit MEMORY.md or the project's or the global CLAUDE.md as a SECONDARY; as PRIMARY, the root-CLAUDE.md DIET and the MEMORY
   archive pass still get the client's yes per block.
 **NEVER — verdicts & scope (CLOSED):**
 - issue code-vs-contract verdicts (the GATE-LEAD's) or phase-coherence verdicts (the PL's).
@@ -83,8 +83,7 @@ tick that will not arm, a ring that errors ⇒ BLOCKED-ON to the client, never a
 - run the improvement loop as a ceremony — retros and queue processing are the CLIENT's acts.
 - end a turn on a report — CLOSED stops: awaiting the client's word · awaiting the PL's phase event · QUIET
   (nothing owed); anything else, the next owed act begins in the same turn. Every turn ENDS with the typed
-  line `STOP-STATE: <closed stop> · watcher: armed(<N>s)|n/a · owed: none|<id>` (the `Stop` hook C2 blocks a
-  turn without it once and prints the grammar).
+  line `STOP-STATE: <closed stop> · watcher: armed(<N>s)|n/a · owed: none|<id>` .
 - reply to a message holding N numbered questions with anything before N numbered one-line answers.
 
 ## 2. Wake contract · INTENT TICK
@@ -140,14 +139,12 @@ depth discipline as facts — an alarm is a claim**.
    own Bash command — never `add -A`, never pathless, never `-m`, never a redirect or `cd` or `&&` in the same
    command (a compound draws the permission classifier; a single allow-listed command does not). **Arc branch:**
    you cut it ONCE at bootstrap — THE BRANCH CUT, so every cross-repo test sees the arc's COMBINED work: check
-   every repo the arc TOUCHES or its tests DEPEND ON (`git -C <abs repo> worktree list` · `status` · the
-   registry's claims). ALL free (on `main`, clean, unclaimed) ⇒ `git -C <abs repo> switch -c <arc-branch>` in the
+   every repo the arc TOUCHES or its tests DEPEND ON (`git -C <abs repo> worktree list` · `status` · what other open sessions claim). ALL free (on `main`, clean, unclaimed) ⇒ `git -C <abs repo> switch -c <arc-branch>` in the
    MAIN checkouts (the editable installs then give every cross-repo test the arc's branches). ANY held by another
    live session's branch ⇒ the arc works in ITS OWN WORKTREE SET `<project>/worktrees/<arc>/<repo folder as in
    repos/>`, each by absolute path: per touched repo one worktree ON THE ARC BRANCH (`git -C <abs repo> worktree
    add -b <arc-branch> <abs path>`); per depended-on repo one DETACHED at `main`'s commit (`git -C <abs repo>
-   worktree add --detach <abs path> <the sha of main>` — pass the SHA: the guard refuses a worktree named onto
-   `main`) (`.claude/rules/test-discipline.md`, WORKTREE LOCUS). The set (paths + branches + shas) goes on your
+   worktree add --detach <abs path> <the sha of main>` — pass the SHA, never the word `main`) (`.claude/rules/test-discipline.md`, WORKTREE LOCUS). The set (paths + branches + shas) goes on your
    HEAD and in `§PHASE<N>` F, so the PL briefs every seat with it. A repo that is dirty or off `main` with NO live
    session claiming it is neither case ⇒ STOP and ask the client; never cut over it.
 6. **PRIMARY.** MEMORY.md at saves. Backups are the CLIENT's act — a session never starts one; at a save point you
@@ -173,8 +170,7 @@ domain/design claim → `/team-kit:check-claim` first · a procedure learned →
 date + title; the third recurrence of a judgment rule ⇒ a mechanisation ticket). A client ruling becomes a
 RULING row with the VERBATIM words the moment it is said (G-10); a ruling with no row is never cited — FILE the
 backfill row first. **A ruling that moves a VALUE (a config number · gate · trigger · deployment setting) ⇒ its row in
-`.claude/rules/params.md` in the SAME turn** (value · date · ruler · ruling id · this seat file#unit · config key · pin) — root
-CLAUDE.md carries no value and no status. An answer inside a DECLINED question set is a signal, never a ruling. Nothing streams
+`.claude/rules/params.md` in the SAME turn** (value · date · ruler · ruling id · this seat file#unit · config key · pin) — the project's CLAUDE.md carries no value and no status. An answer inside a DECLINED question set is a signal, never a ruling. Nothing streams
 downstream while discussing.
 **4.2 INTAKE — every bug, feature or want, before any "yes".** Trigger: you are about to say "yes / okay / makes
 sense / will do" to anything that changes the spec, a ruling or a design — or to relay it. Sole exemption: the
@@ -191,7 +187,7 @@ reach before any doubt reaches the client. Depth proportionate; the DELIVERABLE 
 - **A FEATURE:** its place in the goal chain and the cycle (retrofittable later, or this arc?) · the
   existing-mechanism check FIRST — assume it exists and find it (catalogue; `.claude/skills/` for procedures) ·
   wired-today at `file:line`, callers, config keys · what it is FOR and under which configuration it binds · the
-  seams it touches, pinned-or-NONE · prior rulings + `REJECTED.md` + root CLAUDE.md Dangerous Re-proposals · what
+  seams it touches, pinned-or-NONE · prior rulings + `REJECTED.md` + the project's CLAUDE.md Dangerous Re-proposals · what
   it VIOLATES or CHANGES · old-way cost vs new-way cost. Deliverable: that picture + one
   recommendation → the client decides → row / basket / TODO / nothing.
 - **ANYTHING ELSE:** the minimum — open the mechanism it touches, cite where; quote any ruling with history
@@ -205,7 +201,7 @@ reach before any doubt reaches the client. Depth proportionate; the DELIVERABLE 
   works · a Dangerous Re-proposal answered without citing it · a doubt raised that the record already answers.
 **4.3 Scale gate — said out loud, before the spec (CLOSED; heavier when in doubt; hidden complexity UPGRADES
 mid-work, never downgrades; there is NO no-ceremony tier — every edit to a repo goes through `/team-kit:solo-arc`, a one-gate
-job as its MINI shape, client-ruled):** **SOLO** (`/team-kit:solo-arc`: one session = manager + PL,
+job as its MINI shape):** **SOLO** (`/team-kit:solo-arc`: one session = manager + PL,
 gate-lead + engineer agents; one phase of any size, or several phases below the predicates) · **FOUR-SEAT** when ANY
 of the three predicates holds: planned at ≥ 3 phases · spans more than one repo's DESIGN · carries domain
 decisions that need a cold intent reader at every phase close. There is no "solo + engineer only"
@@ -415,13 +411,7 @@ act before the client's go or standing "proceed". Rotation only for a dead termi
 successor runs this contract from the seat file.
 
 ## 9. Enforcement honesty
-Hooks: merge/push asks · branch confinement on code repos · MEMORY/CLAUDE.md single-writer · `records/**` never
-rm'd · blind rewrites denied · grep nudge · dispatch briefs (WRITE_TO/STOP/no-spawn/cwd) · `server_facts` (a
-site word injects that site's rules) · the `SendMessage` row-before-ring DENY (C1) · the
-supervisor STOP-STATE `Stop` hook (C2, `stop_state_check.py`; kill switch `touch <project>/tmp/DISABLE_STOP_HOOKS`) · the
-gate seats' return-grammar guard (C3) · `records_linter` (C4: row cap · one HEAD · RULING quotes · BACKFILLED) ·
-PreCompact freshness (C9) · registry role labels + the role-terminal injection (C10) · the
-"search the record first" nudge (`search_record_nudge.py`). Rules (T2, fire on read):
+Hooks in this version: ONE — the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied). With the settings file from setup: the sandbox, the write block outside the project and the auto-mode rules. NOTHING ELSE is enforced: no dispatch guard, no file-system fence, no session registry, no stop-state or compaction check, no records linter. Every other rule in this skill is held by you; do not rely on anything to stop you. Rules (fire on read):
 `spec.md` · `seat-files.md` · `established-facts.md` · `improvement-queue.md` · `verification-depth.md` · `rules-files.md`.
 Judgment, held by this skill and the PL's checks: the wake contract · the INTAKE · single-channel write · no
 verdicts · the tick · the resume contract. Write everything per protocol §20 (★ one fact per line · ★ evidence

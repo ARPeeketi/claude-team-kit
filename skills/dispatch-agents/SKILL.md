@@ -25,7 +25,7 @@ this text and in the other skills mean those.
 | Started by | the phase-lead or the solo session only | any role or session |
 | Lifetime | a whole gate; they wait between steps and are resumed, never restarted while alive | one task, then they stop |
 | Model | the top model with the large window | `locator` on the small model, `implementer` and `reviewer` on the mid model |
-| Can start agents | `locator`s only, within the cap in their brief | no |
+| Can start agents | within the cap in their brief: `locator`s, a worker that runs prepared test changes, and (the engineer only) an `implementer` for an edit written out word for word | no |
 | What you send | the doorbell string, the path of the gate brief, and `WRITE_TO: <its seat file>`. Nothing else. | the full 11-field brief below |
 
 The rest of this skill is about workers. For gate agents it governs only the shape of the start message. A
@@ -66,7 +66,7 @@ delegated.
   deletion, no wiring. Report and hold."
 - Agents tend to run out of turns at about thirty. Write several narrow briefs, not one wide one.
 - The gate-lead's ten questions apply to a brief wherever its task type calls for them. They live in the
-  `gate-lead` agent definition, section 3. Point to them; do not copy them.
+  `gate-contract` skill, under "THE TEN QUESTIONS". Point to them; do not copy them.
 
 **Work in someone else's codebase** (a pull request upstream): read that project's own docs first. Confirm the
 change is needed in what they actually ship. Match the shape of their mechanisms, using your own
@@ -91,8 +91,8 @@ WRITE_STAGES: [the points at which it must write - see Persistence]
 RETURN: [3 to 5 bullets and the WRITE_TO path; for a locator, the answer as file:line plus quoted text, 30 lines at most]
 ```
 
-Two lines are mandatory in any brief that asks for an implementation. The dispatch guard refuses the brief
-without them:
+Two lines are mandatory in any brief that asks for an implementation. Nothing checks this for you in this
+version, so check it yourself before you send:
 
 - `STOP after this task; do NOT continue into the next task even if obvious.`
 - `Do NOT spawn or delegate to other agents; do NOT use the Agent/Task tool; implement everything yourself.`
@@ -126,7 +126,7 @@ An agent's context can end at any moment. The file is the only thing that surviv
   only the symbol. Halfway through, check that the file has grown. If not, resume the agent and tell it to
   write.
 - **Start agents from the project root.** Agents with project memory find their memory folder from the
-  shell's working directory. The dispatch guard refuses a start from anywhere else.
+  shell's working directory. Never start one from anywhere else.
 - **Scratch files** go in `tmp/<agent>-<purpose>/` under the project (a gate agent:
   `tmp/<role>-<arc>-g<N>-<purpose>/`). Never the system `/tmp` for anything that must outlast the moment.
   Nothing under `records/` is ever deleted, so scratch never goes there.
@@ -216,13 +216,13 @@ Judge the code against the design. Passing tests are not the measure.
 
 ## 11. What is enforced, and what is up to you
 
-| Enforced by the dispatch guard | Enforced by structure | Your judgment |
+| Enforced by structure | Yours to check before you send (no guard does it in this version) | Your judgment |
 |---|---|---|
-| a missing WRITE_TO on any hand-off | worker definitions have no Agent tool, so they cannot start agents | do it yourself or delegate |
-| missing STOP or no-spawn lines on an implementation brief | gate agents may start `locator`s within their cap | task size |
-| a start from outside the project root | a worker can never start a gate agent | whether the design is complete |
-| a gate agent started with anything but doorbell, brief path and WRITE_TO | | whether the anchors are fresh |
-| a message sent before its row is on disk | | checking what comes back |
+| worker definitions have no Agent tool, so they cannot start agents | WRITE_TO on every hand-off | do it yourself or delegate |
+| a worker can never start a gate agent | the STOP and no-spawn lines on an implementation brief | task size |
+| | the start is from the project root | whether the design is complete |
+| | a gate agent gets only the doorbell, the brief path and WRITE_TO | whether the anchors are fresh |
+| | the row is on disk before its message is sent | checking what comes back |
 
 ## Red flags
 

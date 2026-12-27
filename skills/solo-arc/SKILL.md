@@ -13,7 +13,7 @@ the `gate-lead` agent definition · `engineer.md`). One home for the inter-seat 
 numbers, gate files, file layers, writing standard: `records/specs/PROTOCOL.md`
 (`protocol §…`); the arc's spec is `SPEC §…`. **This skill is SELF-CONTAINED: every duty you have is written below,
 in the order the work happens. You do NOT open `/team-kit:manager` or `/team-kit:phase-lead`** (they serve four-seat arcs; the overlap
-with them is deliberate and kept true by the protocol's drift map §7b). The METHOD skills are still invoked at
+with them is deliberate). The METHOD skills are still invoked at
 their step, via the Skill tool: `/team-kit:audit-intent` · `/team-kit:audit` + `/team-kit:audit-phase` · `/team-kit:dispatch-agents` ·
 `gate-plan` · `/team-kit:checkpoint` · `/team-kit:save-session` · `/team-kit:check-claim` · and, where the project has them, its
 server-facts and domain-canon skills. Every list marked CLOSED is complete; a pointer `→ file#§` is an instruction to OPEN it; a
@@ -39,7 +39,7 @@ A step is never skipped silently: a step that does not apply is written "n/a —
 
 ## 0. Scale gate (say it out loud before anything else; heavier when in doubt; upgrades mid-work, never downgrades)
 1. EVERY edit to any repo goes through this skill — there is no "plain discipline" exit for a small fix
-   (client-ruled). The engineer builds; the gate-lead contracts and audits; writer ≠ verifier. The only
+   . The engineer builds; the gate-lead contracts and audits; writer ≠ verifier. The only
    repo writes that are YOURS are the two named where they occur: the SMALL-EDIT LANE (§1 — between gates, a found
    correction, no design content) and the docs gate (§9a step 4 — `.dev/` only).
 2. ANY of the three predicates true → NOT this skill: the four-seat arc (`/team-kit:manager` + `/team-kit:phase-lead`): planned at
@@ -102,7 +102,7 @@ then = `claude agents --json`.
 - impose a question-form on the discussion — no `superpowers:brainstorming`, no options-sheet by default.
 - put a do/don't sentence in the SPEC's Context & Intent; leave dead text in a body; put live direction under a
   collapsed / "history" caption.
-- edit MEMORY.md or root/global CLAUDE.md as a SECONDARY; as PRIMARY the diet and archive passes still get the
+- edit MEMORY.md or the project's or the global CLAUDE.md as a SECONDARY; as PRIMARY the diet and archive passes still get the
   client's yes per block.
 **NEVER — phase engine (CLOSED; `/team-kit:audit` is the audit method):**
 - write a gate CONTRACT or plan-time CODE (the gate-lead's); direct a seat outside its BRIEF + the CONTRACT (STOP
@@ -153,7 +153,7 @@ then = `claude agents --json`.
    `.claude/rules/params.md` rows at each value ruling.
 8. the agent MEMORY files `records/agent_memory/{gate-lead,engineer}/MEMORY.md` — refreshed by you at every gate close
    FOR the next gate; routed with a TIER at phase close.
-9. MEMORY.md at saves if the registry says PRIMARY or the client grants it; else candidates as a report.
+9. MEMORY.md at saves if you are PRIMARY (§2 step 4) or the client grants it; else candidates as a report.
 Gate files (`GATE_g` · `CODEPLAN_g` · the seats' seat files · their sub-agent files) are THEIRS — you read, never
 write, except the CARRY-OVER section of a split gate's new `GATE_g`, which you write before its gate-lead is raised.
 **Records commits:** at handovers and pauses only (`/team-kit:save-session` 8b); you commit the seats' files at gate
@@ -162,7 +162,7 @@ Bash command; `git -C <abs records> commit <paths> -F <abs msg file>` as its own
 never `add -A`, never pathless, never `-m`, never a redirect / `cd` / `&&` in the same command.
 **Skills** are invoked via the Skill tool at their step; re-invoke THIS skill at every resume — an in-context copy
 across a compaction can be stale or truncated.
-**Dispatch locus:** every Agent call from the project root (dispatch_guard); never `cd`.
+**Dispatch locus:** every Agent call from the project root ; never `cd`.
 
 ## 3. START — 6 steps (every fresh start; a RESUME runs §12 instead)
 1. Say the SCALE GATE out loud (§0) and the shape (MINI | FULL).
@@ -170,8 +170,7 @@ across a compaction can be stale or truncated.
 3. OPTIONAL — the client MAY run `/rename <project>-solo-<slug>` to label the terminal (useful with two arcs open);
    say so once, never wait for it: nothing depends on the name. No roster: a solo has no peer session and the
    seats are addressed by AGENT ID. (Write "n/a — optional, not asked" on the STEP line if skipped.)
-4. Read the registry banner: PRIMARY duties (MEMORY at saves) if it says PRIMARY or the client grants it; else
-   the SECONDARY split. Parallel SESSIONS registered ⇒ coordinate claimed repos; explicit-path commits always.
+4. PRIMARY or SECONDARY: you are PRIMARY (MEMORY at saves) unless another session is open on the same project (`ListAgents`; else ask the client) — then the SECONDARY split, coordinating the repos each session claims; explicit-path commits always.
 5. Create the seat file from the template (STATUS IN PROGRESS · HEAD · CONTEXT · `STEP: START 5/6`); the SPEC file
    is created at §4 step 5, as the discussion proceeds — never before it.
 6. Open `records/audits/<arc>/ESTABLISHED.md` if the folder exists (a prep pack's rows are a HEAD START —
@@ -240,13 +239,13 @@ Before the client's go (§4 step 10) you are QUIET toward the seats: nothing is 
     the arc branch ONCE per touched repo (THE BRANCH CUT, below); a `START` row on your own file (a LOG block,
     never a ring). Commit.
     **THE BRANCH CUT — so every cross-repo test sees the arc's COMBINED work:** check every repo the arc TOUCHES
-    or its tests DEPEND ON (`git -C <abs repo> worktree list` · `status` · the registry's claims). ALL free (on
+    or its tests DEPEND ON (`git -C <abs repo> worktree list` · `status` · what other open sessions claim). ALL free (on
     `main`, clean, unclaimed) ⇒ `git -C <abs repo> switch -c <arc-branch>` in the MAIN checkouts — the editable
     installs then give every cross-repo test the arc's branches. ANY of them held by another live session's
     branch ⇒ the arc works in ITS OWN WORKTREE SET `<project>/worktrees/<arc>/<repo folder as in repos/>`, each by
     absolute path: per touched repo one worktree ON THE ARC BRANCH (`git -C <abs repo> worktree add -b
     <arc-branch> <abs path>`); per depended-on repo one DETACHED at `main`'s commit (`git -C <abs repo> worktree
-    add --detach <abs path> <the sha of main>` — pass the SHA: the guard refuses a worktree named onto `main`) —
+    add --detach <abs path> <the sha of main>` — pass the SHA, never the word `main`) —
     a run there tests its own checkout and the copies beside it (`.claude/rules/test-discipline.md`, WORKTREE
     LOCUS). Write the set (paths + branches + shas) on your HEAD; every brief names it. A repo that is dirty or
     off `main` with NO live session claiming it is neither case ⇒ STOP and ask the client; never cut over it.
@@ -470,7 +469,7 @@ reading ⇒ FRESH.
     seat file, the DISTILLATE copied forward verbatim) — or, if this was the last phase, §9b.
 ### 9b. ARC CLOSE — 11 steps (FULL shape; branch quiesced — no further commits; §9a done for the last phase)
 1. THE WHOLE-ARC AUDIT by a FRESH GATE-LEAD you raise for it, as in §7 steps 1–4 with no engineer (one gate = the audit; brief = the arc span + `/team-kit:audit-phase`,
-   written as `records/audits/<arc>/briefs/BRIEF_arc_whole.md` — the dispatch guard accepts that name):
+   written as `records/audits/<arc>/briefs/BRIEF_arc_whole.md` ):
    the full branch, both passes · the cross-cutting sweep over every spec-GLOBAL and "every gate" rule · the TASK ×
    EVENT LIFECYCLE MATRIX per task type the arc touched · THE SWEEP OF WHAT NO PHASE OWNED (every touched repo's
    rules file carries NO status / ACTIVE-ARC / merged / previous-baseline line · every `docs-impact:` across ALL phases traced to
@@ -537,9 +536,7 @@ reading ⇒ FRESH.
 - **A report is not a stop.** CLOSED stops: a seat is running · awaiting the client's ruling or go · awaiting a
   `/compact` you asked for · > 2 failed framings on one question (stop, ask) · QUIET (nothing owed). Anything
   else: the next owed act begins in the same turn. **Every turn ENDS with the typed line `STOP-STATE: <closed
-  stop> · watcher: armed(<N>s)|n/a · owed: none|<id>`** — the `Stop` hook blocks a turn without it once; a running
-  seat needs `armed(…)` AND a wake-up really scheduled; `owed:` ≠ none is blocked (do it first). Kill switch:
-  `touch <project>/tmp/DISABLE_STOP_HOOKS`.
+  stop> · watcher: armed(<N>s)|n/a · owed: none|<id>`** — a running seat needs `armed(…)` AND a wake-up really scheduled; `owed:` ≠ none means do it first. (Nothing checks this line for you in this version.)
 - **Compaction:** a `/compact` is ASKED only at ≥ 80 % of the window, MEASURED in tokens, and never in the same
   stretch as a resume; state the reading and the time of the last compaction before asking. Below that:
   checkpoint (`/team-kit:checkpoint` Phase A — only between gates and at phase boundaries, never mid-gate) and CONTINUE. A
@@ -593,15 +590,8 @@ Rotation only for a dead terminal or a degraded summary chain; the successor run
 **Not in this mode:** a manager↔PL channel and its cursors · a separate PL seat file · the INTENT TICK (you are
 awake at every seat return) · a roster of peer sessions · an OVERVIEW for a one-phase arc (→ `SPEC §GATES`) ·
 `NEXT_SESSION` for this seat (the successor runs this skill from the seat file + SPEC).
-**Hooks:** merge/push asks · MEMORY single-writer · `records/**` never rm'd · blind rewrites denied · grep nudge ·
-dispatch guard (worker briefs + the seat branch: doorbell + brief path + WRITE_TO) · the row-before-ring deny ·
-the supervisor STOP-STATE `Stop` hook · the gate seats' return-grammar guard · `records_linter` (row cap · one
-HEAD · RULING quotes · BACKFILLED) · the PreCompact freshness warn + the re-entry gate · `server_facts` ·
-`search_record_nudge`. **Rules (fire on the file's read):** `spec.md` · `seat-files.md` · `overview-plan.md` ·
+**Hooks in this version: ONE — the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied). With the settings file from setup: the sandbox, the write block outside the project and the auto-mode rules. NOTHING ELSE is enforced: no dispatch guard, no file-system fence, no session registry, no stop-state or compaction check, no records linter. Every other rule in this skill is held by you; do not rely on anything to stop you.** **Rules (fire on the file's read):** `spec.md` · `seat-files.md` · `overview-plan.md` ·
 `gate-brief.md` · `gate-file.md` · `arc-close.md` · `established-facts.md` · `verification-depth.md` · `rules-files.md`. **Judgment, held by
 this skill alone:** the scale gate and the shape · the INTAKE · the separate-act discipline (write, commit, then
 verify from disk) · sizing · fresh-vs-continued · the gate-close read · the liveness checks · the audit verdicts ·
-lockstep · the resume contract. Built, not yet seen live in an arc: the per-seat CONTEXT METER
-(a seat is told its OWN tokens; the reading is also in `<session scratchpad>/context_<agent id>.json`) behind the
-900k hand-raise and the 300k continue line; the Stop hook's check that `watcher: armed(…)` has a wake-up really
-scheduled. Write per protocol §20 (★ one fact per line · ★ evidence = a citation · ★ depth named).
+lockstep · the resume contract. NOT in this version: a context meter — no seat has a measured reading, so every seat is FRESH per gate and the 900k hand-raise rests on the seat's own count of what it has read. Write per protocol §20 (★ one fact per line · ★ evidence = a citation · ★ depth named).

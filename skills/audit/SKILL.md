@@ -51,7 +51,7 @@ The same standards apply regardless of WHO produced the artifact:
 - **Agent-returned work:** the object is CODE-vs-DESIGN adherence (registries, seams, placement, no invented
   redesign), NEVER green tests. Read the WRITE_TO file in full; re-verify every pointer myself.
 - **Parallel-session / sibling-seat work:** every finding re-verified against the tree AS IT EXISTS NOW
-  (registry + HEADs first) — branches move mid-audit; a finding correct an hour ago may be stale.
+  (open sessions + HEADs first) — branches move mid-audit; a finding correct an hour ago may be stale.
 - **The user's claims:** verified against files like anyone else's — the client's own standing instruction
   is that their word is not to be trusted blindly either. Flag respectfully, with evidence.
 - **Prior audits (including mine; including a gate agent's rounds when the PL audits the phase):** claims,
@@ -246,7 +246,7 @@ failure-path/degenerate-input/parity, never happy-path)
    works (artifacts as ground truth) · coverage citations name the real test, READ · the check RAN to
    completion — an errored check is not a check.
 2. **Mutation-verify** every guard/test assessed or written: break the guarded line → RIGHT test red →
-   restore. **Mutate AND restore through the Edit tool only** (blind rewrites are hook-denied); a script that
+   restore. **Mutate AND restore through the Edit tool only** (never a blind rewrite); a script that
    must write writes to a NEW path, never over its input; a restore is verified by BYTE-EQUALITY with the
    original (a gate mutant in a worktree: `gate-mutation`'s `status` + `hash-object` check against HEAD) — a check
    an EMPTY file satisfies is not a check. A stayed-green counts ONLY once the mutation is PROVEN
@@ -269,7 +269,7 @@ failure-path/degenerate-input/parity, never happy-path)
 3. **The harness must REACH the code under test** (fakes actually consulted; bash builtins; patched symbols
    not modules); after editing any fixture: run that test IN ISOLATION. A GATE or verification must
    EXECUTE THROUGH the production resolution/wiring chain — agreeing with a same-named value computed
-   beside it proves nothing (client-ruled: a check that does not run through the real wiring has no point).
+   beside it proves nothing (a check that does not run through the real wiring has no point).
 4. **Regime placement:** mechanism tests live in the regime where the mechanism matters; RED must fail for
    the RIGHT reason — wrong-reason failure = STOP, the fixture drifted.
 4b. **The fixture must be able to DISCRIMINATE the mutation.** A mutation that cannot change the result on

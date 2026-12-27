@@ -11,7 +11,8 @@ puts those in place. It never overwrites a file and never touches a code reposit
 ## Rules for this skill
 
 - Show the plan, with every file named, and wait. Write nothing until the user says go.
-- Never overwrite: copy with `cp -n`; a file that already exists is reported as KEPT.
+- Never overwrite: list the destination folder first (`ls`), report each file already there as KEPT, and copy
+  with `cp -n` so it is left alone.
 - Copy files with `cp -n`, one plain command per Bash call. Do not read a file and write it out again.
 - Never write inside a code repository, and never run `git` in one.
 - **Do not write anything under `.claude/`** (rules files, settings). Claude Code protects that folder and asks
@@ -43,6 +44,8 @@ List, for each item below, PRESENT or MISSING. Change nothing yet.
     tools/
     planning/sessions/
     planning/SKILL_UPGRADE_QUEUE.md   what the work taught, waiting to become a rule
+    planning/DEPLOY_STATE.md          what is installed where (stays empty if you never deploy)
+    setup/                            drafts of the per-repository rules files
     TODO.md                           wants and deferred work
     plans/
     audits/
@@ -78,11 +81,12 @@ Create the folders by writing into them or with `mkdir -p` on the full list in o
 | from the plugin folder | to the project | command |
 |---|---|---|
 | `project/templates/*.md` | `records/templates/` | `cp -n <plugin>/project/templates/*.md <project>/records/templates/` |
-| `project/tools/*.py` | `records/tools/` | `cp -n <plugin>/project/tools/*.py <project>/records/tools/` |
+| `project/tools/*` | `records/tools/` | `cp -n <plugin>/project/tools/* <project>/records/tools/` |
 | `project/PROTOCOL.md` | `records/specs/PROTOCOL.md` | `cp -n` |
 | `docs/GLOSSARY.md` | `records/specs/GLOSSARY.md` | `cp -n` |
 | `project/starters/SKILL_UPGRADE_QUEUE.md` | `records/planning/SKILL_UPGRADE_QUEUE.md` | `cp -n` |
 | `project/starters/TODO.md` | `records/TODO.md` | `cp -n` |
+| `project/starters/DEPLOY_STATE.md` | `records/planning/DEPLOY_STATE.md` | `cp -n` |
 
 Then write, with the Write tool:
 
@@ -120,6 +124,7 @@ line does:
 ```
 mkdir -p "<project>/.claude/rules"
 cp -n "<plugin>"/project/rules/*.md "<project>/.claude/rules/"
+cp -n "<plugin>/project/starters/params.md" "<project>/.claude/rules/params.md"
 cp -n "<project>"/records/setup/*.md "<project>/.claude/rules/"
 cp -n "<plugin>/project/starters/settings.json" "<project>/.claude/settings.json"
 git -C "<project>/records" init -b main
@@ -137,8 +142,6 @@ git -C "<project>/records" commit -m "records: setup"
 5. the last three lines: the records repository and its first commit, so the first arc starts from a clean
    tree. It stays local: no remote.
 
-Only if the user asked for it, add:
-`cp -n "<plugin>/project/starters/params.md" "<project>/.claude/rules/params.md"`.
 
 Tell the user to restart the session afterwards, so the rules and settings load.
 
@@ -155,8 +158,18 @@ user can run `bash "<plugin>/hooks/selftest.sh"` from a normal terminal.
 - The agents are raised by their full names: `team-kit:gate-lead`, `team-kit:engineer`, `team-kit:locator`,
   `team-kit:implementer`, `team-kit:reviewer`. Check that the session's agent list shows all five; if it does
   not, the plugin is not enabled in this project.
-- Section 18 of `PROTOCOL.md` lists assumptions about Claude Code's behaviour. Suggest the user try one small
-  arc first.
+- There is no context meter in this version. The agents cannot measure how full their memory is, so each gate
+  starts fresh agents, and the "raise a hand at 900k" rule rests on the agent's own judgment.
+- The two gate agents keep their lessons in `records/agent_memory/`. They read that file themselves at the start
+  of a gate; Claude Code does not load it for them.
+- After a plugin update, run `/team-kit:setup` again. It copies only what is missing; tell the user which of the
+  project's rules files and templates DIFFER from the plugin's, so they can decide whether to take the new ones.
+- Section 18 of `PROTOCOL.md` lists what the kit assumes about Claude Code. Four of them are quick to check,
+  and worth checking before real work. Offer to run them on one small arc:
+  1. the session's agent list shows the five `team-kit:` agents;
+  2. a message sent to an agent's id wakes that agent after it has stopped;
+  3. the git guard also fires inside an agent (ask one to run `git reset --hard` in a scratch repository);
+  4. the session can set itself a wake-up while agents run.
 
 ## 8. Report
 

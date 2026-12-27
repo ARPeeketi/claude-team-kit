@@ -2,7 +2,7 @@
 
 Installs as `records/specs/PROTOCOL.md`. The skills, agent definitions and rules files carry the working text;
 this file is the ONE home of what several of them share. Section numbers are fixed (the skills point at them);
-the numbers not listed here are not used. Every coined word: `docs/GLOSSARY.md` (§19).
+the numbers not listed here are not used. Every coined word: `records/specs/GLOSSARY.md` (§19; `docs/GLOSSARY.md` in the plugin).
 
 ## 2. THE SEATS
 
@@ -175,7 +175,7 @@ every step, are what a re-raised seat continues from.
 These are assumptions about the harness. Check them on your version before relying on them (the `setup` skill
 lists what to probe).
 
-## 19. GLOSSARY → `docs/GLOSSARY.md`
+## 19. GLOSSARY → `records/specs/GLOSSARY.md` (in the plugin: `docs/GLOSSARY.md`)
 
 ## 20. WRITING STANDARD (every record file)
 

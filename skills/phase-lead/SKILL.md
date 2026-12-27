@@ -70,8 +70,7 @@ the sole exception is a `PARALLEL-OK` pair per the GATE SCHEDULE, §4) · end a 
 stops are FOUR: a seat is running (its typed return re-invokes you) · awaiting a client/INTENT RULING · awaiting
 a `/compact` you asked for (asked only at ≥ 80 % of the window, MEASURED, never in the same stretch as a resume) ·
 QUIET — and every turn ENDS with the typed line `STOP-STATE: <closed stop> ·
-watcher: armed(<N>s)|n/a · owed: none|<id>` (the `Stop` hook C2 blocks a turn without it once; `owed:` ≠ none is
-blocked; a running seat needs `armed(…)`) · checkpoint INSTEAD of acting on a rung — a rung means checkpoint, then
+watcher: armed(<N>s)|n/a · owed: none|<id>` (`owed:` ≠ none means do it first; a running seat needs `armed(…)`) · checkpoint INSTEAD of acting on a rung — a rung means checkpoint, then
 CONTINUE in the same turn · any act after a compaction before the re-entry reads are complete and a `RE-READ`
 line exists — a re-raise is an act.
 **NEVER — rows & ops (CLOSED):** a NO-ADDRESSEE row · content in a message (the doorbell string only) · a
@@ -151,7 +150,7 @@ OWED ≠ QUIET.
 5. **Skills (re-invoke via the Skill tool at every resume / phase start; CLOSED):** this skill · `/team-kit:checkpoint` ·
    `gate-plan` before the gate plan · `/team-kit:dispatch-agents` before any raise or dispatch · `/team-kit:audit` +
    `/team-kit:audit-phase` before a phase/arc audit. On need: the project's domain-canon skill · `/team-kit:check-claim`.
-6. **Dispatch locus:** every Agent call from the project root (dispatch_guard); seat memory under
+6. **Dispatch locus:** every Agent call from the project root ; seat memory under
    `records/agent_memory/<seat>/` (phase-scoped; `templates/AGENT_MEMORY.md`).
 
 ## 4. Phase custody — the GATE PLAN (`gate-plan` INVOKED — the plan-writing law adapted from `superpowers:writing-plans`, which is not invoked)
@@ -271,7 +270,7 @@ not — §2's checks are the net.
    (the diff vs the PRE block · the RED re-derived at the parent in a throwaway worktree · the recorded whole run
    cited); a design question or a smell ⇒ raise a gate-lead, the gate becomes FULL. The raise/continue prompt = the doorbell string `<arc> · <id> · <TYPE>`
    + the brief's path + `WRITE_TO: <the seat's seat file>` — never content, never the worker lines (the seats are
-   seats; the dispatch guard's seat branch accepts exactly this shape).
+   seats).
 1–5. The seats: contract → objection-or-NULL + code-plan → divergence list → build → audit (their definitions
    govern). **THE RESUME TABLE (CLOSED; the resume prompt = the doorbell naming the row to drain, never content);
    never resume a seat on a `STEP DONE` — the sibling's ring did; a second resume = two turns on one row:**
@@ -448,12 +447,7 @@ from RESUME's NEXT. Rotation only for a dead terminal or a degraded chain; the s
 the seat file.
 
 ## 10. Enforcement honesty
-Hooks: merge/push asks · MEMORY single-writer · `records/**` never rm'd · blind rewrites denied · grep nudge ·
-dispatch_guard (worker briefs; the SEAT branch: doorbell + brief path + WRITE_TO) · the
-`SendMessage` row-before-ring DENY (C1) · the supervisor STOP-STATE `Stop` hook (C2, `stop_state_check.py`; kill
-switch `touch <project>/tmp/DISABLE_STOP_HOOKS`) · the SubagentStop return-grammar guard on `gate-lead|engineer` (C3) ·
-`records_linter` (row cap · one HEAD · BACKFILLED · RULING quotes) (C4) · PreCompact freshness (C9) · registry
-role labels + role injection (C10). Built, not yet seen live: the per-seat CONTEXT METER (a seat's own tokens, also in `<session scratchpad>/context_<agent id>.json`) · the Stop hook's check that `armed(…)` has a wake-up really scheduled · the brief names `BRIEF_g<N><letter>.md` and `BRIEF_arc_whole.md`. Rules (T2, fire on read): `overview-plan.md` ·
+Hooks in this version: ONE — the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied). With the settings file from setup: the sandbox, the write block outside the project and the auto-mode rules. NOTHING ELSE is enforced: no dispatch guard, no file-system fence, no session registry, no stop-state or compaction check, no records linter. Every other rule in this skill is held by you; do not rely on anything to stop you. NOT in this version: a context meter — no seat has a measured reading, so every seat is FRESH per gate and the 900k hand-raise rests on the seat's own count of what it has read. Rules (fire on read): `overview-plan.md` ·
 `gate-brief.md` · `seat-files.md` · `gate-file.md` (your phase/arc audit files) ·
 `arc-close.md` · `established-facts.md` · `verification-depth.md` · `rules-files.md`. Structural: the two seat definitions. Judgment, held
 by this skill, the seats' definitions and INTENT's tick: QUIET/START · sizing · fresh-vs-continued · the

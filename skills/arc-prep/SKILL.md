@@ -13,7 +13,7 @@ facts so (a) the client is handed facts instead of being asked for them, (b) the
 spec against what exists rather than against a picture, (c) the PL and the gate seats plan against
 reachable facts they did not have to excavate. **Prep ESTABLISHES. The MANAGER decides every
 requirement** from what prep established plus the client discussion (`/team-kit:manager` §4–§5).
-**A pack is EVIDENCE, never a spec** (client-ruled): its rows are POINTERS with a
+**A pack is EVIDENCE, never a spec** : its rows are POINTERS with a
 `<repo>@<sha>` stamp that the manager OPENS and re-verifies at source — a head start on WHERE to look,
 never on WHAT is true; the manager's premise audit (`/team-kit:audit-intent` A) treats prep-sourced premises
 exactly as its own; a stale stamp ⇒ re-establish. **Optional:** absent a pack, the manager runs this
@@ -68,10 +68,10 @@ in the manager-to-be's / solo-to-be's; the session runs under the normal session
    `.dev/` ⇒ this prep is the excavation that seeds it (step 8).
 3. The project's production-wiring trace, if it keeps one — what RUNS (the tree lies).
 4. `records/planning/DEPLOY_STATE.md` — what is deployed, per repo, with dates.
-5. The registry banner / `ListAgents` — which sessions claim these repos.
+5. `ListAgents`, and the client — which sessions claim these repos.
 6. `records/TODO.md` — every section touching the area.
 7. The canon: the project's domain canon (relevant §) · its GOTCHAS, PITFALLS and REJECTED lists + any
-   "dangerous re-proposals" list in the root CLAUDE.md.
+   "dangerous re-proposals" list in the project's CLAUDE.md.
 8. Prior arcs' records: `records/audits/<arc>/GATE_g*` · `AUDIT_p*_phase` · `AUDIT_arc_whole` HEADs
    for findings on THIS code; prior session
    files' §7 for rulings already given.
@@ -155,7 +155,7 @@ is the resume contract; a resuming session reads the pack, re-derives the HEADs,
 restarts. Standard `/team-kit:checkpoint` for the session itself.
 
 ## Enforcement honesty
-Nothing here is hook-enforced beyond `dispatch_guard` on the briefs (WRITE_TO · STOP · no-spawn · cwd)
+Nothing here is hook-enforced
 and `rules/established-facts.md` on the ledger writes. The read order, the eleven sections, the purpose rule,
 the DONE test and the deposit are discipline carried by this file — a pack missing a section is visibly
 incomplete, which is the self-enforcement.

@@ -12,7 +12,7 @@ A is mandatory before it, Phase B runs from files alone. **Auto-compaction can f
 skill is the LAST-CHANCE sweep, never a licence to batch: the standing write-ahead discipline (append at EVENT
 time) is the primary defence. **The purpose is that information gained in the previous run is NOT LOST** — a
 resumed context reads what was learned instead of re-spending tokens on the surveys that produced it; the
-INDEX + bounded `⟦id⟧` units exist exactly so the record can be opened at the unit (client-ruled).
+INDEX + bounded `⟦id⟧` units exist exactly so the record can be opened at the unit .
 **Files are LAYERED by rate of change** (protocol §17): L0 constant for the arc · L1 fixed per phase · L1.5 the
 seat's DISTILLATE · L2 exact status (the seat-file HEAD · gate-file HEADs · `SPEC §LEDGER` STATUS) · L3 per-gate
 working files · L4 the growing LOG — read BY UNIT through its INDEX, never wholesale. Phase A writes ONLY L2 (+
@@ -78,15 +78,15 @@ that is missing ⇒ BLOCKED-ON to the client, never a silent downgrade.
    context should be the compacted one.
 
 ## Phase B — RESUME (`/team-kit:checkpoint resume`)
-0. **Identify YOUR file (never assume):** (1) the SessionStart banner's `your session file:` line · (2) role
+0. **Identify YOUR file (never assume):** (1) a `your session file:` line in the session's opening context, where the project prints one · (2) role
    seats are deterministic — the arc slug + seat name the file (`SESSION_<date>_<seat>-<arc>-<unit>.md`) · (3) a
    summary NAMING a file is legitimate index use — VERIFY by reading its header as yours · (4) else `ls -t
    records/planning/sessions/SESSION_*` — under PARALLEL sessions the newest may be another's: confirm against
-   the registry banner; still ambiguous → ask which seat this terminal is. After `/clear` there is no summary —
+   the session registry, where the project has one (else `ListAgents` and the client); still ambiguous → ask which seat this terminal is. After `/clear` there is no summary —
    routes 1/2/4 only.
 0b. **Was Phase A run?** The control block (HEAD RESUME / RE-ENTRY) fresher than the last activity? If ABSENT or
    stale (auto-compaction unprepared; `/clear` without prep): the recovery ladder — the DISTILLATE + INDEX + the
-   LOG's TAIL units (the last event-time appends + git timestamps; never the body wholesale) → registry banner →
+   LOG's TAIL units (the last event-time appends + git timestamps; never the body wholesale) → `ListAgents` →
    MEMORY Current Status (PRIMARY only) → `git -C <repo> status` + log per repo → the role skill's resume
    contract.
 0c. **WRITE the LOSS INVENTORY** into the file: what the conversation likely held that no file does (decisions
@@ -102,7 +102,7 @@ that is missing ⇒ BLOCKED-ON to the client, never a silent downgrade.
    opener→closer; never the body wholesale. Non-role: the RE-ENTRY block's tiers. A file you find you need that
    no list named = a Phase A gap: read it, record the gap (step 4).
 3. **Re-derive volatile state:** `git -C <repo> rev-parse --short HEAD` per repo (they may have MOVED — parallel
-   seats keep working) · the registry banner · `ListAgents` (peers; the PL/solo also the seats alive via their
+   seats keep working) · the session registry, where the project has one (else `ListAgents` and the client) · `ListAgents` (peers; the PL/solo also the seats alive via their
    HEADs + the harness agent list + the ids on its file) · re-read every source cursor→head for rows posted while
    compacting · RE-ARM the tick/heartbeat the role owns (manager `CronCreate` — session-only, dies at exit; PL/
    solo `ScheduleWakeup` if a seat runs; cannot arm ⇒ BLOCKED-ON, say it) · re-invoke every skill the block
@@ -114,12 +114,12 @@ that is missing ⇒ BLOCKED-ON to the client, never a silent downgrade.
    matches the client's expectation or a standing "proceed" covers it** (an APPROVED plan, a ruled go for the
    pending act, or the client's word in this conversation naming it — then report and continue in the same turn;
    a NEW gated act — merge · deploy · a ruling not yet given — is always asked). "Fresh context at a phase close"
-   means context FRESHNESS: a post-compaction resume that passed this step satisfies it (client-ruled) —
+   means context FRESHNESS: a post-compaction resume that passed this step satisfies it  —
    rotation is never required for it; a fresh context at a phase close is the client's to offer, never a step
    the session waits on. A Phase A gap found here: fix the file AND record the gap (a finding
    against the sweep).
 
-## Thresholds (anchored always-loaded in root CLAUDE.md)
+## Thresholds
 Convert the monitor's % to ABSOLUTE tokens first (80% of 1M leaves ~200k — a trigger, never a panic); the
 monitor can MISREPORT and its FRAME (200k vs 1M) is named before any action; the response is unchanged at any
 reading: checkpoint-then-KEEP-WORKING, never stop. **Below 80%:** nags are NOISE (the unprompted sync points
@@ -131,9 +131,7 @@ warn + Phase A, then CONTINUE. **~90%:** strict warn + Phase A if not fresh — 
 **~95%:** Phase A FORCED without asking (a checkpoint is non-destructive); only the continuation is the
 client's call. Role-seat timing: the PL/solo checkpoints ONLY between gates and at phase boundaries — never
 mid-gate (its seats keep running; their files are theirs); the manager after every ruling-producing block, at
-phase boundaries, before any long wait. Mechanization gap, stated honestly: no hook event carries context %;
-the rule binds through the monitor + self-accounting; the PreCompact freshness hook (C9,
-`precompact_check.py`, warn-only) is BUILT.
+phase boundaries, before any long wait. Mechanization gap, stated honestly: nothing measures the context for you in this version and no hook checks the files before a compaction; the rule binds through the monitor you can see and your own accounting.
 
 ## Cross-checks
 - SECONDARY session: write only your OWN files; MEMORY/CLAUDE.md candidates go in the file for the PRIMARY.
@@ -144,9 +142,4 @@ the rule binds through the monitor + self-accounting; the PreCompact freshness h
   with no seat alive); it re-reads their HEADs and the ids on its file at resume, RE-RAISES any seat
   the harness no longer lists ("continue from your files") — after step 4, never before — and resumes nothing
   that is not waiting on it.
-- Enforcement state: BUILT — the SessionStart banner prints `your session file:` and, on compact/resume, the
-  order to run `/team-kit:checkpoint resume` first; flags a file with no control block. Also BUILT: the PreCompact
-  freshness hook (`precompact_check.py`, warn-only) which ALSO leaves a compaction marker; the RE-ENTRY GATE in
-  `dispatch_guard.py` (a seat raise/resume or any `SendMessage` is DENIED after a compaction until this file carries a
-  `RE-READ` line written after it — Phase B step 4 mechanized); the Phase-A sweep script (C12,
-  `records/tools/phase_a_sweep.py`, step 2d'). Still judgment: count-vs-content, the DISTILLATE's truth.
+- Enforcement state: nothing in this skill is hook-enforced in this version. The one mechanical help is the Phase-A sweep script (`records/tools/phase_a_sweep.py`, step 2d'). Still judgment: count-vs-content, the DISTILLATE's truth.

@@ -39,7 +39,7 @@ save, never executed mid-work. STATUS stays `IN PROGRESS`; MEMORY untouched.
 ## Lifecycle (BEFORE save time — reference)
 - **CREATE when the work takes shape:** role seats `records/planning/sessions/SESSION_<date>_<seat>-<arc>-<unit>.md`
   from `templates/SEAT_FILE.md`; non-role `SESSION_<date>[letter]_<topic>.md` from `templates/SESSION_FILE.md`;
-  `IN PROGRESS`. The registry reminds at the 1st/10th/25th edit; writing the file auto-registers it.
+  `IN PROGRESS`. Nothing reminds you to keep it current in this version: write it as you go.
 - **REGION SEMANTICS (CLOSED):** the HEAD / RE-ENTRY and the DISTILLATE are REBUILT in place (one copy each) ·
   CONTEXT once, amended with `⟂ amended <date>` · the LOG / §2–§5 APPEND at event time as bounded units `###
   ⟦id⟧ <title> — <date> … ⟦/id⟧` (kinds: F finding · D decision with its rejected alternatives · R ruling · C the
@@ -77,7 +77,7 @@ save, never executed mid-work. STATUS stays `IN PROGRESS`; MEMORY untouched.
 - **User corrections route IMMEDIATELY:** the verbatim to a `⟦C-n⟧` now; a durable rule's one-liner to its
   tier NOW (area rule → per-repo file / paths-rule · procedure/skill change → `SKILL_UPGRADE_QUEUE.md`, cited by
   date + title, never a direct skill edit · hook/script → the infra list of the queue · only universal ones →
-  root CLAUDE.md); a WANT or deferral → `records/TODO.md` at mention time; a suspected DEFECT is offered, filed
+  the project's CLAUDE.md); a WANT or deferral → `records/TODO.md` at mention time; a suspected DEFECT is offered, filed
   once ruled.
 - **Parallel sessions:** a SECONDARY keeps its own file, never touches MEMORY/CLAUDE.md; its candidates become a
   `records/planning/` report for the PRIMARY.
@@ -89,8 +89,7 @@ save, never executed mid-work. STATUS stays `IN PROGRESS`; MEMORY untouched.
   (or the solo's) attended terminal runs the full save incl. 8 ONCE per save point, and at phase close the
   agent-MEMORY reset (`/team-kit:manager` §6 2c · `/team-kit:solo-arc` §9a step 9). **The gate seats never invoke this skill:** gate end = STATUS → SAVED +
   INDEX complete + HEAD CONTINUATION line + MEMORY lines, on disk; the supervisor commits them at gate close (8b).
-- **Scope note:** this skill owns the record's lifecycle and the SAVE/END protocol; session START lives in root
-  CLAUDE.md + the SessionStart injection + the role skills' setup.
+- **Scope note:** this skill owns the record's lifecycle and the SAVE/END protocol; session START lives in the project's CLAUDE.md +  the role skills' setup.
 
 ## The save procedure
 **1. TRANSCRIPT-FIDELITY SWEEP (mandatory first; checkpoint: from `SWEPT-THROUGH`; terminal: whole).** Walk the
@@ -131,23 +130,23 @@ Simulate EACH pending act: what would it need to OPEN? ANY gap → fix now, re-s
 | a hook / script / substrate change | the queue's INFRA list (LAND-NOW tag if it blocks a live arc) |
 | a FUTURE FEATURE / deferred major (a WANT) | `records/TODO.md` (should be there from MENTION time; save = sweep); a suspected DEFECT only once ruled one |
 | a CLIENT-SET VALUE (a knob the client ruled: a config number, a gate, a trigger, a deployment setting) | its row in `.claude/rules/params.md` — written AT THE RULING, same turn, with the SESSION-FILE pointer (`SESSION_….md#⟦id⟧`); at save = a sweep for a ruled value with no row |
-| a universal fact / LOCKED decision / rejected approach | root CLAUDE.md one-liner (story → RULES_HISTORY); never a value, never a status |
+| a universal fact / LOCKED decision / rejected approach | the project's CLAUDE.md one-liner (story → RULES_HISTORY); never a value, never a status |
 | a validated deviation from the field's textbook default | a domain-canon entry, same session |
 | a domain-reasoning failure shape | the canon / the `/team-kit:check-claim` checklist |
 | cross-session state | MEMORY.md per its in-file protocol |
 Present candidates + destinations (+ displacements when a budget binds); WAIT for confirmation; doubt = ask;
-root CLAUDE.md prose is the LAST resort, never the default. `add -A` is never used while any parallel session is
+the project's CLAUDE.md prose is the LAST resort, never the default. `add -A` is never used while any parallel session is
 registered (pathspec always). SECONDARY: a `records/planning/` report for the PRIMARY instead.
 **6. MEMORY update (PRIMARY only)** per MEMORY.md's in-file protocol: Current Status + session pointer; outgoing
 block VERBATIM to `status_archive_<period>.md`; removal-safety; every save, not only when routed.
-**7. BUDGETS:** `wc -l -c` on MEMORY.md and root CLAUDE.md vs their caps — **root CLAUDE.md ≤ 350 lines / ~10k tokens
+**7. BUDGETS:** `wc -l -c` on MEMORY.md and the project's CLAUDE.md vs their caps — **the project's CLAUDE.md ≤ 350 lines / ~10k tokens
 (its own header comment) · MEMORY.md ≤ 200 lines / 25 KB (its in-file
 protocol; overflow is silently dropped at load)**; overage → propose a displacement (the
 root-CLAUDE.md diet sheet · the MEMORY archive pass, each block on the client's yes), never trim silently.
 **8. BACKUPS — the CLIENT's act: a session NEVER starts a backup; at a save point REMIND the
 client that one is due, and name the project's own backup command (its index line is in `records/tools/README.md`).
 Before a MAJOR upgrade of the skills, hooks or settings, remind again.**
-**8b. COMMIT THE RECORDS REPO** (`records`, LOCAL-ONLY, push hook-denied) — **by PATHSPEC, always; no
+**8b. COMMIT THE RECORDS REPO** (`records`, LOCAL-ONLY: never pushed) — **by PATHSPEC, always; no
 branches. WHEN: only at a handover or pause — a seat raise · a ring to the peer session · a gate close (after
 both seats' final return) · a phase / arc close · a freeze or plan approval · before re-reading your own spec or
 plan from disk · a `/team-kit:checkpoint` checkpoint or the ~50 % sync · this save · before a bulk change. WHO: the session only; agents never
@@ -160,18 +159,17 @@ On `index.lock`: retry once after 30 s. THE DETERMINISTIC SHAPE (the auto-mode c
    command — absolute `-C`, absolute `-F`, no `cd`, no `&&`, no echo/status chained on; verify with a separate
    `git -C … log --oneline -1` if wanted.
 **NEVER `add -A`/`add .`** while any parallel session is registered. The client's backups (step 8)
-are the net under this — the SessionStart hook only ASKS the client whether to run one; it starts none. The same one-command rule holds for every git act in every repo (G-20: absolute `-C`,
+are the net under this — nothing starts one for the client. The same one-command rule holds for every git act in every repo (G-20: absolute `-C`,
 never the shell's cwd).
 **9. WRAP:** re-read every OTHER file edited during routing for stale references · flip `IN PROGRESS` → `SAVED
-<date>` · remind about uncommitted sub-repo work (commit/stash proposed; no Co-Authored-By; merge on the user's
+<date>` · remind about uncommitted sub-repo work (commit/stash proposed; merge on the user's
 explicit yes; push is the user's own `!` command) · verify 3b's prompt exists where a non-role thread continues · on a milestone update
 codebase maps SURGICALLY.
 
 ## Cross-checks that ride with every save
 A future feature named / a major deferred → `records/TODO.md` (mention time; sweep now) · a rule/param/ledger
 entry citing scratchpad/tmp evidence → graduate NOW · production wiring changed → the wiring trace, same
-session · a domain deviation validated/contradicted → the domain canon, same session · paths/architecture MOVED → audit root
-CLAUDE.md + per-repo files + MEMORY for stale references NOW · a touched file that has a maintained copy
+session · a domain deviation validated/contradicted → the domain canon, same session · paths/architecture MOVED → audit the project's CLAUDE.md + per-repo files + MEMORY for stale references NOW · a touched file that has a maintained copy
 elsewhere → the project's copy-sync skill loaded by the session, PERFORMED on the client's
 specific yes · a server fact learned → the site's canon file · an arc seat: every code fact / tracing
 established this session has its `E-n` row in `records/audits/<arc>/ESTABLISHED.md` (should have landed at

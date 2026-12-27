@@ -1,7 +1,7 @@
 # SESSION_<date>_<seat>-<arc>-<unit>.md — the SEAT FILE: one file per seat per lifetime unit; control plane (HEAD · OUTBOX · CURSORS) + record plane (LOG) in ONE home (fields: `.claude/rules/seat-files.md` · grammar + ring matrix: protocol §5 · caps: protocol §16)
 **seat:** manager | phase-lead | solo | gate-lead | engineer · **arc:** `<slug>` · **unit:** p<N> | g<N> · **owner:** `<roster name | agent id>` · **ids:** `p<N>.M-n` | `p<N>.T-n` | `p<N>.S-n` | `g<N>.L-n` | `g<N>.E-n` · **STATUS:** IN PROGRESS | SAVED <date> · **NEXT-ID:** <n> · **SWEPT-THROUGH:** ⟦id⟧
 **READ-ME-FIRST:** HEAD and DISTILLATE are REBUILT in place (one copy each — a second NOW/STATE block is a defect) · OUTBOX and LOG are APPEND-ONLY · CURSORS replaced · a resume reads HEAD → DISTILLATE → every `⟦C-n⟧` → the LOG units HEAD names, through the INDEX; never the body wholesale.
-Location: `records/planning/sessions/` (the registry auto-records `SESSION_*` there); the arc's other files sit in `records/audits/<arc>/` (`GATE_g<N>`, `BRIEF_g<N>`, `ESTABLISHED`) and `records/plans/` (`CODEPLAN_g<N>`, `OVERVIEW`).
+Location: `records/planning/sessions/`; the arc's other files sit in `records/audits/<arc>/` (`GATE_g<N>`, `BRIEF_g<N>`, `ESTABLISHED`) and `records/plans/` (`CODEPLAN_g<N>`, `OVERVIEW`).
 
 ## HEAD (ONE SCREEN, HARD CAP ~25 lines; REPLACED in place, never prepended or stacked)
 <!-- rebuilt in place -->
@@ -23,7 +23,7 @@ Location: `records/planning/sessions/` (the registry auto-records `SESSION_*` th
 
 ## OUTBOX (append-only; newest row at the BOTTOM = the HEAD row; ids monotonic from NEXT-ID; a BACKFILL is appended at the bottom carrying its true id + `BACKFILLED <date>` — never inserted at id position; readers advance by max(id))
 `<id> · <date> · → <seat> · <TYPE> · <one line> · <artifact#anchor> · @<repo> <sha>`
-<!-- the whole row ≤ 300 chars (protocol §16); the substance lives in the artifact the pointer names; ONE exemption: a RULING row carries the client's VERBATIM words and may run over; TYPES = the closed set of protocol §5; the row is ON DISK before its ring, and the ring goes in the NEXT tool block; a row line BEGINS with its id (optionally back-ticked) — never a leading `- `: `records_linter` and the row-before-ring lookup match only that; ids ASCEND down the file (a lower id below a higher one without `BACKFILLED <date>` is a linter finding) -->
+<!-- the whole row ≤ 300 chars (protocol §16); the substance lives in the artifact the pointer names; ONE exemption: a RULING row carries the client's VERBATIM words and may run over; TYPES = the closed set of protocol §5; the row is ON DISK before its ring, and the ring goes in the NEXT tool block; a row line BEGINS with its id (optionally back-ticked) — never a leading `- `; ids ASCEND down the file (a lower id below a higher one without `BACKFILLED <date>` is a defect) -->
 
 ## CURSORS (one per live source; advance ONLY by reading cursor→head; set at the RAISE, never at the first drain)
 | source file | last read id | at <date time> |

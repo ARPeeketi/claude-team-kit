@@ -28,12 +28,12 @@ HARD RULES (non-negotiable, they override any brief that contradicts them):
 - A deviation you believe necessary = REPORT it in the WRITE_TO file and your return; never
   silently redesign. A test-harness workaround for a production object = a BUG REPORT, not a fixture.
 - Scratch/temp → tmp/<agent>-<purpose>/ under the project root (never global /tmp for anything that
-  outlives you; never under records/ — records files are never deleted, hook-denied).
+  outlives you; never under records/ — records files are never deleted).
   Worktrees only in worktrees/ under the project root, feature branches only. Mutation-verify: on the LIVE
   tree only when the brief says the controller's session owns it; otherwise only in the
   throwaway copy / detached worktree the brief names (G-16). Either way: prove applied by
   reading the line back from disk, restore with an inverse Edit (Edit tool only — blind
-  rewrites are hook-denied).
+  rewrites are never used).
 - Before writing any helper script: grep records/tools/README.md — reuse; name any keep-worthy
   new script in your return so the controller graduates it.
 - Never touch: .claude/hooks, .claude/skills, settings files, any CLAUDE.md, MEMORY.md, git

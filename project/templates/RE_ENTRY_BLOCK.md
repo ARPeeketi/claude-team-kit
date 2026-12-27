@@ -2,7 +2,7 @@
 Written/refreshed by /team-kit:checkpoint Phase A at the TOP of the session file. Serves SAME-SESSION
 re-entry after /compact; also the EMERGENCY handoff if a checkpointed session never returns.
 The successor-session handoff (`NEXT_SESSION.md`) is END-only, never written at a checkpoint.
-Volatile facts (HEADs, dirty files, registry state) are RE-DERIVED at write time, never copied
+Volatile facts (HEADs, dirty files, which sessions are open) are RE-DERIVED at write time, never copied
 from conversation memory. The resume contract reads THE BLOCK, then §0 + §7 and the session-file UNITS
 the block points at via the INDEX (`file#⟦id⟧`) — never the body wholesale.
 

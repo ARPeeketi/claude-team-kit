@@ -1,6 +1,6 @@
 # SESSION_<date>_<topic>.md — the RECORD plane of a NON-ROLE session (complete, forensic; a resume reads it BY UNIT via the INDEX — never WHOLESALE; fields: `.claude/rules/seat-files.md` + `/team-kit:save-session`). ROLE SEATS (manager · PL · solo · gate-lead · engineer) use `templates/SEAT_FILE.md` instead (control + record planes in one file) — this template is for sessions with no bus.
 <!-- R-header — write once; STATUS + SWEPT-THROUGH in place -->
-**topic:** <…> · **role:** PRIMARY | SECONDARY (per the registry banner, or the client's quotable grant) · **STATUS:** IN PROGRESS | SAVED <date>
+**topic:** <…> · **role:** PRIMARY | SECONDARY (PRIMARY unless another session is open on the same project, or as the client grants) · **STATUS:** IN PROGRESS | SAVED <date>
 **READ-ME-FIRST:** §0 is REBUILT in place · §1 once, amended in place with a marker · §2–§5 APPEND at event time as bounded units `⟦id⟧…⟦/id⟧` · §6 rows CLOSED in place · §7 VERBATIM, never altered · §8 REPLACED at every boundary · the RE-ENTRY block (`templates/RE_ENTRY_BLOCK.md`) sits at the top after a `/team-kit:checkpoint` Phase A.
 **INDEX (rebuilt at every append):** `⟦id⟧ · <date> · <title> · <status>` …
 **SWEPT-THROUGH:** <marker of the last fidelity sweep>

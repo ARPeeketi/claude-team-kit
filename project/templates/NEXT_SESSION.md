@@ -1,8 +1,7 @@
 # TEMPLATE — NEXT_SESSION handoff (SSOT for the shape; procedure lives in /team-kit:save-session 3b)
 Location: `records/planning/sessions/NEXT_SESSION_<topic>.md`. SOLO / NON-ROLE sessions only —
 role seats have none (a successor runs the role skill from the seat file + SPEC). END-only —
-written when a work arc CONTINUES past this session; the registry surfaces it at the next
-session's start. **The acceptance test: a session knowing NOTHING of the conversation reconstructs the
+written when a work arc CONTINUES past this session; the next session reads it at its start. **The acceptance test: a session knowing NOTHING of the conversation reconstructs the
 full working state from this file + the files it points to.**
 
 ```markdown

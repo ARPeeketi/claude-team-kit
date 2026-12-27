@@ -110,6 +110,7 @@ Empty forms. Each role fills in a copy.
 |---|---|
 | `run_tests.py` | Runs a test command and saves everything it prints, with where and on which version it ran. |
 | `phase_a_sweep.py` | Checks a notes file for the usual slips before Claude's memory is cut short. |
+| `README.md` | A list of the tools, so an agent looks here before writing a new script. |
 
 ### Starters (`project/starters/`)
 
@@ -118,7 +119,8 @@ Empty forms. Each role fills in a copy.
 | `settings.json` | `.claude/settings.json` (you copy it) | Turns on the sandbox and the safety rules. |
 | `SKILL_UPGRADE_QUEUE.md` | `records/planning/` | The list of lessons learned, waiting to become rules. |
 | `TODO.md` | `records/` | Things wanted later, and things put off. |
-| `params.md` | `.claude/rules/` (only if you want it) | A table for values you have decided on. |
+| `DEPLOY_STATE.md` | `records/planning/` | A note of what is installed where. Stays empty if you never deploy. |
+| `params.md` | `.claude/rules/` (you copy it) | A table for values you have decided on. |
 
 ### The rulebook
 
