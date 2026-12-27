@@ -2,7 +2,7 @@
   "name": "claude-team-kit",
   "owner": { "name": "ARPeeketi" },
   "metadata": {
-    "description": "A team for Claude Code that checks its own work, inside guardrails: contract before code, a second agent audits, everything on file.",
+    "description": "Guards that block destructive commands, a team of three roles that check each other's work, and written records so long work carries on across sessions.",
     "version": "0.1.0"
   },
   "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
@@ -10,7 +10,7 @@
     {
       "name": "team-kit",
       "source": "./",
-      "description": "A team for Claude Code that checks its own work: a contract before any code, a second agent that audits, everything on file. Built for long projects."
+      "description": "Leave Claude Code working for hours and come back to work you can trust: guards that block destructive commands, a team of three roles where a second agent checks the code, and written records so long work carries on across sessions."
     }
   ]
 }

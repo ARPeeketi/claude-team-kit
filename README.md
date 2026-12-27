@@ -42,8 +42,8 @@ roles that check each other's work, and **written records** that let the work ca
 - One feature can span several repositories
 - What went wrong is written down, and you can turn it into rules for your project
 
-It is one Claude Code plugin: 3 hooks for the guards, 5 agents and 17 skills for the team, and a setup step for
-the sandbox settings.
+It is one Claude Code plugin: 3 hooks (two guards and a context meter), 5 agents and 17 skills for the team,
+and a setup step for the sandbox settings.
 
 ## Install
 
@@ -54,7 +54,7 @@ the sandbox settings.
 
 You need Claude Code 2.1.314 or later and `python3`. The `superpowers` plugin is installed with it.
 
-That is all you need for the guards. To see one work, ask Claude to run `git clean -n`. That is a dry run and
+That is all you need for the first three guards in the table below. To see one work, ask Claude to run `git clean -n`. That is a dry run and
 deletes nothing. The command is stopped, and Claude is told why.
 
 ## The guards
@@ -62,7 +62,7 @@ deletes nothing. The command is stopped, and Claude is told why.
 | | What is stopped | When |
 |---|---|---|
 | **Throwing work away with git** | `git reset --hard`, `git restore`, `git clean`, a `git checkout` that overwrites your files, deleting a branch that is not merged, every kind of force push | Right after install |
-| **Wiping folders** | `rm -rf` anywhere except a `tmp/` folder, temp folders, and caches such as `__pycache__` and `node_modules` | Right after install |
+| **Wiping folders** | `rm -rf` anywhere except the project's `tmp/` and `worktrees/` folders, the system temp folders, and caches such as `__pycache__` and `node_modules` | Right after install |
 | **Pushing or merging without you** | Every `git push`, `git merge` and pull-request merge stops and asks you | Right after install |
 | **Leaving the project** | Reading or writing files outside your project folder | After setup |
 | **Going too far when unattended** | In Claude Code's auto mode: deleting the saved plans, logging in to other machines | After setup |
@@ -131,8 +131,8 @@ itself. Paste them, then restart Claude so the settings load.
 
 It starts with questions and a short plan for you to approve. It does not start with code.
 
-**3. Keep going across sessions.** Before a compaction, type `/team-kit:checkpoint`, and again right after. At
-the end of a day, `/team-kit:save-session`. The next session picks up from the files.
+**3. Keep going across sessions.** Before a compaction, type `/team-kit:checkpoint`; right after it,
+`/team-kit:checkpoint resume`. At the end of a day, `/team-kit:save-session`. The next session picks up from the files.
 
 Some skills are also useful by themselves, without the team: `/team-kit:audit` checks code or a plan hard for
 what is wrong, and `/team-kit:check-claim` checks one number or statement before you rely on it.

@@ -164,7 +164,7 @@ by `:`. The paths are relative to the project folder.
 - Claude cannot read files outside the project. Add a folder it needs with `/add-dir <folder>`.
 - After setup, run `/sandbox` once and check that it shows the sandbox on.
 - A few commands cannot run inside the sandbox, such as creating a git worktree. Claude asks you before it
-  runs one outside.
+  runs one outside. In auto mode, Claude Code's own safety check decides that instead of you.
 
 One thing to know: the git guard is active in every project where the plugin is turned on. There, Claude can
 still switch and create branches. What it cannot do is use git to overwrite a file you have changed: it has to

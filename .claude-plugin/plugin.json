@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "author": { "name": "ARPeeketi" },
   "license": "MIT",
-  "description": "A gate-by-gate engineering team for long-running work in Claude Code: a spec agreed with you, a contract before any code, a second agent that audits the first, and files that survive a compaction.",
+  "description": "Leave Claude Code working for hours and come back to work you can trust: guards that block destructive commands (rm -rf, git reset --hard, force push; push and merge always ask), a team of three roles where a second agent checks the code, and written records so long work carries on across sessions.",
   "dependencies": ["superpowers@claude-plugins-official"],
   "network": { "hosts": [] }
 }
