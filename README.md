@@ -81,17 +81,6 @@ sub-agents, a lead and a builder, and they check each other.
 | **The lead** (a sub-agent) | Before any code: writes down what must be true when the step is done. After: checks the code against that. |
 | **The builder** (a sub-agent) | Writes the detailed plan and the code. Fixes what the lead finds. |
 
-So the real work is done by just two sub-agents. One decides what "correct" means, the other builds, and they
-may not swap. They work one after the other on one step at a time, each with the whole step in its context.
-
-What makes them useful is how strictly each one is told to think:
-
-- The lead must read your code before it writes anything, and say *what* has to be true, not *how* to code it.
-- The builder may object to the lead before building, and may never call its own work done.
-- A test counts only after it has been shown to fail on wrong versions of the code.
-- Anything either one reports as checked must say what was run or read. "Looks fine" is not a result.
-- Facts they find about your code go on a shared list, each with where it was seen, so nobody builds on a guess.
-
 This is how one feature goes:
 
 1. **You agree the plan.** You say what you want. The planner asks questions, writes a short plan, and splits
@@ -103,6 +92,18 @@ This is how one feature goes:
    builder fixes it.
 5. **The planner reads the result** and starts the next step. When all steps are done, it comes back to you,
    and the merge is your decision.
+
+The building and the checking are done by these two sub-agents. One decides what "correct" means, the other
+builds, and they never swap. They work one after the other on one step at a time, and each one sees the whole
+step.
+
+What makes them reliable is the rules each one works under:
+
+- The lead must read your code before it writes anything, and it says what has to be true, not how to code it.
+- The builder may object to the lead before building, and may never call its own work done.
+- A test counts only after it has been shown to fail on wrong versions of the code.
+- Anything either one reports as checked must say what was run or read. "Looks fine" is not a result.
+- Facts they find about your code go on a shared list, each with where it was seen, so nobody builds on a guess.
 
 [The usual workflow](docs/WORKFLOW.md) shows this as a flowchart, with the skill for each part.
 
