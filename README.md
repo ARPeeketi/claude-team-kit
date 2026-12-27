@@ -5,7 +5,8 @@
 
 **Leave Claude Code working for hours, and come back to work you can trust.**
 
-Claude Code can build a whole feature by itself. Most people still do not leave it alone, for three reasons:
+Once the requirements and the plan are agreed, Claude Code can build a feature by itself. Most people still do
+not leave it alone, for three reasons:
 
 - It can destroy things. One `rm -rf` or `git reset --hard` and hours of work are gone.
 - It takes shortcuts. It says "done" when it is not, or writes a test that would pass whatever the code does.
@@ -79,6 +80,17 @@ sub-agents, a lead and a builder, and they check each other.
 | **The planner** (your own Claude session) | Agrees the plan with you and splits the work into steps. Reads every result itself. |
 | **The lead** (a sub-agent) | Before any code: writes down what must be true when the step is done. After: checks the code against that. |
 | **The builder** (a sub-agent) | Writes the detailed plan and the code. Fixes what the lead finds. |
+
+So the real work is done by just two sub-agents. One decides what "correct" means, the other builds, and they
+may not swap. They work one after the other on one step at a time, each with the whole step in its context.
+
+What makes them useful is how strictly each one is told to think:
+
+- The lead must read your code before it writes anything, and say *what* has to be true, not *how* to code it.
+- The builder may object to the lead before building, and may never call its own work done.
+- A test counts only after it has been shown to fail on wrong versions of the code.
+- Anything either one reports as checked must say what was run or read. "Looks fine" is not a result.
+- Facts they find about your code go on a shared list, each with where it was seen, so nobody builds on a guess.
 
 This is how one feature goes:
 
