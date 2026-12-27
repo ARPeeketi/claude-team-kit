@@ -79,6 +79,18 @@ How one feature goes:
 
 You are asked only at real decisions: the scope, the go-ahead to build, the merge. In between, it works alone.
 
+### The shortcuts this closes
+
+Left alone, a coding agent takes shortcuts. The team is built so each one is caught by someone else:
+
+| The shortcut | What stops it |
+|---|---|
+| Saying "done" when it is not | The builder never decides that. The lead checks the code against what it wrote down before the build. |
+| A test that passes whatever the code does | The test must be shown to fail on wrong code before it counts. |
+| Changing the test to make it pass, or leaving a stub | The lead reads the changes itself and runs the test again itself. |
+| Building something a little different from what you asked | Your request is kept in your own words, and the result is checked against them. |
+| "I checked it" with nothing behind it | Every check has to say what was run or read. |
+
 The skills use their own short words for these things. You will see them on screen:
 
 | Word | Meaning |
