@@ -18,7 +18,9 @@ It reads the command the Bash tool is about to run, finds every `git` and `gh` i
     a crash of this guard becomes an ask, never a silent allow.
   - NOT git, and here because it loses work the same silent way: pytest piped through head / tail /
     grep is denied (the pipe closing early kills pytest's subprocesses).
-Reach: direct commands, the usual wrappers (sudo · command · env · nohup · nice · time · xargs) and a
+Reach: direct commands; commands joined by `&&`, `||`, `;`, `|`, a single `&` or a newline; commands
+inside parentheses, braces, `$( )` or backticks; after `if` / `then` / `do` / `else`; behind the usual
+wrappers (sudo · command · exec · env · nohup · nice · time · timeout · stdbuf · setsid · xargs); and a
 `bash|sh|zsh -c "<command>"` string. It does not follow scripts, aliases or `eval`: it is a guard
 against the common mistake, not a jail. The sandbox is the jail.
 The rows are pinned in this folder's selftest.sh, on throwaway repos only. This file is maintained
@@ -205,20 +207,101 @@ def _inner_commands(text):
     return found
 
 
+def _substitutions(text):
+    """The text inside every `$( … )` and every pair of backticks that the shell would RUN — anywhere except
+    inside single quotes (there it is data). A substitution inside double quotes is one word to the
+    tokenizer, so it is pulled out here and scanned as its own command line."""
+    out, i, n, sq, dq = [], 0, len(text), False, False
+    while i < n:
+        c = text[i]
+        if c == "\\" and not sq:
+            i += 2
+            continue
+        if c == "'" and not dq:
+            sq = not sq
+        elif c == '"' and not sq:
+            dq = not dq
+        elif not sq and c == "$" and text[i + 1:i + 2] == "(":
+            depth, j = 1, i + 2
+            while j < n and depth:
+                depth += (text[j] == "(") - (text[j] == ")")
+                j += 1
+            out.append(text[i + 2:j - 1] if depth == 0 else text[i + 2:])
+            i += 1              # carry on INSIDE it: a nested substitution is found on a later pass
+        elif not sq and c == "`":
+            j = text.find("`", i + 1)
+            if j < 0:
+                break
+            out.append(text[i + 1:j])
+            i = j
+        i += 1
+    return out
+
+
+_PUNCT = "();<>|&\n"
+_VAR = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+# words that may stand in front of a command without being it
+_KEYWORDS = ("then", "do", "else", "elif", "if", "while", "until", "!", "{", "}", "{}")
+_WRAPPERS = ("sudo", "command", "builtin", "exec", "env", "nohup", "nice", "time", "xargs", "timeout",
+             "stdbuf", "setsid")
+
+
+def _segments(text):
+    """The command line as a list of SEGMENTS, each a list of tokens. A segment ends at an unquoted `&&`,
+    `||`, `;`, `|`, a single `&`, a parenthesis or a newline — so `(cd repo && git push)`, `a & git push`
+    and `echo $(git clean -fd)` each give a segment that STARTS with git. Quoted operators stay inside
+    their word. On unbalanced quotes: a plain split around the same characters."""
+    try:
+        lex = shlex.shlex(text, posix=True, punctuation_chars=_PUNCT)
+        lex.whitespace = " \t\r"
+        lex.whitespace_split = True
+        lex.commenters = ""
+        toks = list(lex)
+    except ValueError:
+        toks = [t for t in re.split(r"[ \t\r]+", re.sub(r"([();|&\n])", r" \1 ", text)) if t]
+    segs, cur = [], []
+    for t in toks:
+        if all(c in _PUNCT for c in t) and (set(t) & set("();|\n") or t in ("&", "&&")):
+            if cur:
+                segs.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    if cur:
+        segs.append(cur)
+    return segs
+
+
+def _head_index(tk):
+    """Index of the word that is the command: past VAR=x prefixes, shell keywords (`then`, `do`, `{` …) and
+    wrappers (`sudo`, `exec`, `timeout 5`, `nice -n 5`, `xargs -n 1` …) with their flags and numbers."""
+    i = 0
+    while i < len(tk):
+        t = tk[i]
+        if _VAR.match(t) or t in _KEYWORDS:
+            i += 1
+            continue
+        if os.path.basename(t) in _WRAPPERS:
+            i += 1
+            while i < len(tk) and (tk[i].startswith("-") or _VAR.match(tk[i])
+                                   or re.match(r"^\d+(\.\d+)?[smhd]?$", tk[i])):
+                i += 1
+            continue
+        break
+    return i
+
+
 scan_text = strip_heredocs(cmd)
 for _inner in _inner_commands(scan_text):
     scan_text += "\n" + strip_heredocs(_inner)
-segments = [s for s in re.split(r"&&|\|\||;|\||\n", scan_text) if s.strip()]
+for _inner in _substitutions(scan_text):
+    scan_text += "\n" + _inner
+segments = _segments(scan_text)
 base_dir = cwd          # tracks `cd X && ...`
-git_invocations = []    # (subcommand, args_after_sub, segment_text, dir_at_invocation)
+git_invocations = []    # (subcommand, args_after_sub, segment_tokens, dir_at_invocation)
 
-for seg in segments:
-    tk = tok(seg)
-    if not tk:
-        continue
-    i = 0
-    while i < len(tk) and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tk[i]):  # env prefixes
-        i += 1
+for tk in segments:
+    i = _head_index(tk)
     if i >= len(tk):
         continue
     head = tk[i]
@@ -226,11 +309,6 @@ for seg in segments:
         target = tk[i + 1]
         base_dir = target if os.path.isabs(target) else os.path.normpath(os.path.join(base_dir, target))
         continue
-    while head in ("sudo", "command", "env", "nohup", "nice", "time", "xargs") and i + 1 < len(tk):
-        i += 1                                   # a wrapper: the real command follows its flags and VAR=x
-        while i < len(tk) - 1 and (tk[i].startswith("-") or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tk[i])):
-            i += 1
-        head = tk[i]
     if os.path.basename(head) != "git":
         continue
     args = tk[i + 1:]
@@ -249,16 +327,13 @@ for seg in segments:
     inv_dir = c_path if c_path else base_dir
     if not os.path.isabs(inv_dir):
         inv_dir = os.path.normpath(os.path.join(base_dir, inv_dir))
-    git_invocations.append((args[j], args[j + 1:], seg, inv_dir))
+    git_invocations.append((args[j], args[j + 1:], tk, inv_dir))
 
 # --- gh CLI: remote-GitHub-state changes get the same explicit-approval gate
 #     as push/merge ---
-for seg in segments:
-    tk = seg.strip().split()
-    i = 0
-    while i < len(tk) and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tk[i]):
-        i += 1
-    if i >= len(tk) or tk[i] != "gh":
+for tk in segments:
+    i = _head_index(tk)
+    if i >= len(tk) or os.path.basename(tk[i]) != "gh":
         continue
     words = tuple(a for a in tk[i + 1:] if not a.startswith("-"))
     if words[:2] == ("repo", "delete"):
@@ -344,7 +419,7 @@ for sub, rest, seg, inv_dir in git_invocations:
         deny("force-push is banned outright (`-f`, `--force…`, `--mirror`, or a `+<ref>` refspec): it "
              "overwrites history on the remote.")
     if sub == "show" and any(t in ("&>", "&>>") or re.match(r"^\d?>{1,2}", t)
-                             for t in tok_ops(seg)):
+                             for t in seg):
         # operator TOKENS, not `">" in seg` — a quoted `>` (--format="a > b") is not
         # a redirect
         deny("`git show REV:file > file` is checkout wearing a different hat (a banned restore).")

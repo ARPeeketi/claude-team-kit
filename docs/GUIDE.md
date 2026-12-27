@@ -139,8 +139,10 @@ One thing to know: the git guard is active in every project where the plugin is 
 still switch and create branches. What it cannot do is use git to overwrite a file you have changed: it has to
 undo a change by editing the file back. To switch the guard off in one project, disable the plugin there.
 
-The guard reads the commands Claude types, including ones wrapped in `bash -c`. It does not follow scripts. It
-catches the common mistake; the sandbox is the hard wall.
+The guard reads the commands Claude types, including ones joined together, inside parentheses or `$( )`, or
+wrapped in `bash -c`. It does not follow scripts, aliases or `eval`. It asks only for the GitHub commands named
+in the README; opening a pull request or an issue runs without a question. It catches the common mistake; the
+sandbox is the hard wall.
 
 ## All the skills
 
