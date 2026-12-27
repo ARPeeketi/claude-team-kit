@@ -163,9 +163,8 @@ again. A user who never uses auto mode can skip this step.
 
 ### 6c. Things the settings file can make stricter than the user expects
 
-- **Reading outside the project is blocked** for the file tools. If the user keeps reference material in
-  another folder, they add it with `/add-dir <folder>` (it is then readable, and still not writable by shell
-  commands outside the sandbox's rules).
+- **Reading outside the project is blocked**, for the file tools and for sandboxed shell commands in the home
+  folder. If the user keeps reference material in another folder, they add it with `/add-dir <folder>`.
 - **A command that cannot run inside the sandbox now fails** instead of being retried outside it. The usual
   cases are `git init` and tools that need a system service. The user either runs that command themselves
   (`! <command>`) or lists the tool under `sandbox.excludedCommands` in the settings file.

@@ -8,10 +8,12 @@
 There are two reasons people do not leave a coding agent alone. It might break something you cannot get back.
 And it might tell you the job is finished when it is not.
 
-This plugin deals with both:
+This plugin deals with both, and with a third problem that comes with long work:
 
 - **Guards** stop the commands that destroy work, so you do not have to watch every step.
 - **A team of three** shares the job, so the one who writes the code is never the one who decides it is good.
+- **Records** keep the plan, the decisions and the check results in files that sit above your repositories,
+  so work that touches several of them stays on track.
 
 ![A real session on a small test project, replayed and shortened](docs/demo.gif)
 
@@ -24,7 +26,8 @@ This plugin deals with both:
 
 You need Claude Code 2.1.314 or later and `python3`. The `superpowers` plugin is installed with it.
 
-The guards work from this moment, in every repository you open. To see one: ask Claude to run `git clean -n`
+The first three guards in the table below work from this moment, in every repository you open. The last two
+need the setup step. To see one: ask Claude to run `git clean -n`
 (a dry run, it deletes nothing). The command is stopped and Claude is told why.
 
 ## The guards: what Claude cannot do
@@ -62,24 +65,30 @@ files and carries on. You are asked only at real decisions: the scope, the go-ah
 
 ### Start using the team
 
-The team works in a project folder that holds your repository, next to the folders where it keeps its notes:
+The team works in a project folder that holds your repositories, next to the folders where it keeps its
+notes. One piece of work can touch several repositories:
 
 ```
 my-project/            start Claude here
-  repos/my-repo/       your code
+  repos/my-library/    your code, one folder per repository
+  repos/my-app/
   records/             plans, check results, notes (made by setup)
   tmp/                 scratch (made by setup)
 ```
 
-Put your repository under `repos/`, start Claude in the project folder, and type:
+Put your repositories under `repos/`, start Claude in the project folder, and type:
 
 ```
 /team-kit:setup
-/team-kit:solo-arc <what you want built>
 ```
 
 Setup shows what it will create and waits for your go. It never replaces a file. At the end it gives you a few
 commands to paste into a terminal: these install the safety settings, which Claude should not change by itself.
+Paste them, restart Claude, and then ask for the work:
+
+```
+/team-kit:solo-arc <what you want built>
+```
 
 You can also use single skills without the team: `/team-kit:audit` checks code or a plan hard for what is
 wrong, and `/team-kit:check-claim` checks one number or statement before you rely on it.

@@ -108,8 +108,10 @@ It will start with questions and a short plan for you to approve. It will not st
 
 ### What you need
 
-- A recent version of Claude Code. The agents use its features for messaging each other and waking up on a timer.
-- The `superpowers` plugin. It is listed as a dependency; if Claude Code does not add it by itself, install it first.
+- Claude Code 2.1.314 or later. Older versions ignore the setting that stops writes outside the project.
+- The `superpowers` plugin. It is installed with the kit. If it is missing, run
+  `/plugin install superpowers@claude-plugins-official`.
+- macOS or Linux. It was tested on macOS; Windows is not tested.
 - For the two agents: the strongest model, with the large (1 million token) context window.
 - Python 3. The test tool is for Python projects that use pytest, with a `.venv` in the project folder.
 
@@ -160,6 +162,7 @@ by `:`. The paths are relative to the project folder.
 ### Two things the settings file changes that you may notice
 
 - Claude cannot read files outside the project. Add a folder it needs with `/add-dir <folder>`.
+- After setup, run `/sandbox` once and check that it shows the sandbox on.
 - A command that cannot run inside the sandbox fails instead of running outside it. Run it yourself with
   `! <command>`, or list the tool under `sandbox.excludedCommands`.
 
@@ -171,6 +174,9 @@ The guard reads the commands Claude types, including ones joined together, insid
 wrapped in `bash -c`. It does not follow scripts, aliases or `eval`. It asks only for the GitHub commands named
 in the README; opening a pull request or an issue runs without a question. It catches the common mistake; the
 sandbox is the hard wall.
+
+The file guard reads commands the same way. Claude can still delete single files by name. The guard does not
+see a delete done by a script or a program, and it does not stop a file being overwritten.
 
 ## All the skills
 
@@ -218,7 +224,9 @@ you write it. Everything else is optional.
 ## What was tested, and what is next
 
 Tested, installed as a plugin on a small test project: the install, setup, the git guard, and one whole gate
-from plan to check. The merge at the end was not run in that test.
+from plan to check. The merge at the end was not run in that test. The file guard and the stricter settings
+were added after that run. Each guard has its own test on throwaway folders: `bash hooks/selftest.sh` and
+`python3 hooks/selftest_file_guard.py`.
 
 Planned next:
 
