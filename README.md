@@ -5,23 +5,45 @@
 
 **Leave Claude Code working for hours, and come back to work you can trust.**
 
-There are two reasons people do not leave a coding agent alone. It might break something you cannot get back.
-And it might tell you the job is finished when it is not.
+Claude Code can build a whole feature by itself. Most people still do not leave it alone, for three reasons:
 
-This plugin deals with both, and with a third problem that comes with long work:
+- It can destroy things. One `rm -rf` or `git reset --hard` and hours of work are gone.
+- It takes shortcuts. It says "done" when it is not, or writes a test that would pass whatever the code does.
+- It loses the thread. After a long session or a compaction, it forgets what was decided and why.
 
-- **Guards** stop the commands that destroy work, so you do not have to watch every step.
-- **A team of three** shares the job, so the one who writes the code is never the one who decides it is good.
-- **Written records.** The plan, every decision and every check result are saved as files. So the work
-  survives a closed session, and one feature can span several repositories.
-
-It is one Claude Code plugin: 3 hooks for the guards, 5 agents and 17 skills for the team, and a setup step
-for the sandbox settings.
+This plugin is a working setup that answers all three. It grew out of months of building scientific software
+with Claude Code, and it has three parts: **guards** that block the dangerous commands, a **team** of three
+roles that check each other's work, and **written records** that let the work carry on across sessions.
 
 ![A real session on a small test project, replayed and shortened](docs/demo.gif)
 
-*In the recording, `solo` is the planner, `gate-lead` is the lead and `engineer` is the builder. These roles
-are explained below.*
+## What it does
+
+**It keeps your work safe**
+
+- Blocks the git commands that throw away uncommitted work, and every force push
+- Blocks `rm -rf` everywhere except folders meant to be thrown away
+- Stops and asks you before every push and every merge
+- Keeps Claude inside your project folder: no reading or writing outside it
+
+**It builds the feature properly, without you watching**
+
+- Agrees the requirements and the plan with you first, then works alone until the feature is done
+- One agent writes the code; a different agent decides what "done" means, before any code exists
+- A test only counts once it has been shown to fail on wrong code
+- The checking agent runs the tests again itself, and reads the changes itself
+- Your request is kept in your own words, and the result is checked against them
+- Comes back to you only for real decisions: the scope, the go-ahead to build, the merge
+
+**It does not lose the thread**
+
+- The plan, every decision and every check result are saved as files while the work goes on
+- After a closed session or a compaction, each agent reads its files and carries on where it stopped
+- One feature can span several repositories
+- What went wrong is written down, and you can turn it into rules for your project
+
+It is one Claude Code plugin: 3 hooks for the guards, 5 agents and 17 skills for the team, and a setup step for
+the sandbox settings.
 
 ## Install
 
@@ -32,18 +54,15 @@ are explained below.*
 
 You need Claude Code 2.1.314 or later and `python3`. The `superpowers` plugin is installed with it.
 
-That is all you need for the guards. The first three in the table below work from this moment, in every
-repository you open with Claude Code. The last two need the setup step further down.
+That is all you need for the guards. To see one work, ask Claude to run `git clean -n`. That is a dry run and
+deletes nothing. The command is stopped, and Claude is told why.
 
-To see a guard work, ask Claude to run `git clean -n`. That is a dry run and deletes nothing. The command is
-stopped, and Claude is told why.
-
-## The guards: what Claude cannot do
+## The guards
 
 | | What is stopped | When |
 |---|---|---|
 | **Throwing work away with git** | `git reset --hard`, `git restore`, `git clean`, a `git checkout` that overwrites your files, deleting a branch that is not merged, every kind of force push | Right after install |
-| **Wiping folders** | `rm -rf` anywhere except places meant to be thrown away: a `tmp/` folder, temp folders, and caches such as `__pycache__` and `node_modules` | Right after install |
+| **Wiping folders** | `rm -rf` anywhere except a `tmp/` folder, temp folders, and caches such as `__pycache__` and `node_modules` | Right after install |
 | **Pushing or merging without you** | Every `git push`, `git merge` and pull-request merge stops and asks you | Right after install |
 | **Leaving the project** | Reading or writing files outside your project folder | After setup |
 | **Going too far when unattended** | In Claude Code's auto mode: deleting the saved plans, logging in to other machines | After setup |
@@ -52,11 +71,8 @@ Claude can still do normal work: edit files, delete a single file by name, commi
 
 ## The team
 
-The team is for building a feature that takes hours or days. Use it when a wrong result would cost you more
-than the tokens.
-
-You talk to one Claude session, as usual. That session acts as the planner. For each part of the work it
-starts two sub-agents, a lead and a builder, and they check each other:
+You talk to one Claude session, as usual. That session is the planner. For each part of the work it starts two
+sub-agents, a lead and a builder, and they check each other.
 
 | Who | What it does |
 |---|---|
@@ -64,61 +80,25 @@ starts two sub-agents, a lead and a builder, and they check each other:
 | **The lead** (a sub-agent) | Before any code: writes down what must be true when the step is done. After: checks the code against that. |
 | **The builder** (a sub-agent) | Writes the detailed plan and the code. Fixes what the lead finds. |
 
-How one feature goes:
+This is how one feature goes:
 
 1. **You agree the plan.** You say what you want. The planner asks questions, writes a short plan, and splits
-   it into steps. A step is a part small enough to build and test by itself. Nothing is built until you
-   approve the plan.
-2. **Each step is built and checked by the two sub-agents.**
-   - The lead reads your code and writes down what must be true when the step is done.
-   - The builder writes its plan for the code, and the lead checks that plan.
-   - The builder writes a test that fails, then the code that makes it pass.
-   - The lead checks the result itself. "The tests pass" is not accepted as proof.
-3. **The planner reads the result** of each step, and starts the next one.
-4. **You decide the merge.** When all steps are done, the planner comes back to you.
+   it into steps small enough to build and test one at a time. Nothing is built until you approve.
+2. **The lead sets the bar.** It reads your code and writes down what must be true when the step is done.
+3. **The builder builds.** It plans the code, the lead checks that plan, and then it writes a failing test and
+   the code that makes it pass.
+4. **The lead checks.** It runs the tests itself and reads the changes itself. If something is wrong, the
+   builder fixes it.
+5. **The planner reads the result** and starts the next step. When all steps are done, it comes back to you,
+   and the merge is your decision.
 
-You are asked only at real decisions: the scope, the go-ahead to build, the merge. In between, it works alone.
-
-### The shortcuts this closes
-
-Left alone, a coding agent takes shortcuts. The team is built so each one is caught by someone else:
-
-| The shortcut | What stops it |
-|---|---|
-| Saying "done" when it is not | The builder never decides that. The lead checks the code against what it wrote down before the build. |
-| A test that passes whatever the code does | The test must be shown to fail on wrong code before it counts. |
-| Changing the test to make it pass, or leaving a stub | The lead reads the changes itself and runs the test again itself. |
-| Building something a little different from what you asked | Your request is kept in your own words, and the result is checked against them. |
-| "I checked it" with nothing behind it | Every check has to say what was run or read. |
-
-The skills use their own short words for these things. You will see them on screen:
-
-| Word | Meaning |
-|---|---|
-| `arc` | one feature, from your request to the merge |
-| `gate` | one step of it |
-| `solo` | the planner |
-| `gate-lead`, `engineer` | the lead, the builder |
-| `contract` | what the lead wrote down must be true |
-
-### Long work, across many sessions
-
-A big feature does not fit in one session, and Claude forgets what is not written down. So the team writes
-things down as it goes, and three skills keep the thread:
-
-| Skill | When | What it does |
-|---|---|---|
-| `/team-kit:checkpoint` | Before Claude's context is compacted, and right after | Saves where everything stands, then rebuilds the context from the files. |
-| `/team-kit:save-session` | At the end of a session | Completes the session's notes, so the next session starts from them. |
-| `/team-kit:upkeep` | Every now and then | Goes through what went wrong or could be better, and turns the good ideas into rules for your project. |
-
-The two sub-agents need none of this: each one keeps its own file up to date, and a new one started on the
-same step carries on from that file.
+In the recording above, and on your screen, the skills use their own short names: `solo` is the planner,
+`gate-lead` is the lead, `engineer` is the builder, an `arc` is one feature and a `gate` is one step.
 
 ### Start using the team
 
-The team does not put its notes inside your repositories. It keeps them next to your code, in one folder
-above it. So you need a plain folder (not a git repository itself) with your repositories inside it:
+The team keeps its notes next to your code, not inside your repositories. So it needs a plain folder with your
+repositories inside it:
 
 ```
 my-project/            a plain folder; start Claude here
@@ -129,8 +109,7 @@ my-project/            a plain folder; start Claude here
   tmp/                 scratch space (made by setup)
 ```
 
-If your code is somewhere else today, make the folder and move or clone your repositories into `repos/`. One
-feature can then touch several of them.
+If your code is somewhere else today, make the folder and move or clone your repositories into `repos/`.
 
 **1. Set up, once per project.** Start Claude in `my-project` and type:
 
@@ -148,11 +127,13 @@ itself. Paste them, then restart Claude so the settings load.
 /team-kit:solo-arc add a retry option to the download client
 ```
 
-`solo-arc` is the skill that runs one feature with your session as the planner. It starts with questions and
-a short plan for you to approve. It does not start with code.
+It starts with questions and a short plan for you to approve. It does not start with code.
 
-You can also use single skills without the team: `/team-kit:audit` checks code or a plan hard for what is
-wrong, and `/team-kit:check-claim` checks one number or statement before you rely on it.
+**3. Keep going across sessions.** Before a compaction, type `/team-kit:checkpoint`, and again right after. At
+the end of a day, `/team-kit:save-session`. The next session picks up from the files.
+
+Some skills are also useful by themselves, without the team: `/team-kit:audit` checks code or a plan hard for
+what is wrong, and `/team-kit:check-claim` checks one number or statement before you rely on it.
 
 ## What it did on one small request
 
@@ -171,16 +152,9 @@ The request, on a small test project: *"add one small function with its first te
 
 The guards cost nothing.
 
-The team costs a lot of tokens. On the request above, the two agents used about 150,000 and 170,000 tokens of
-context for one line of code. That makes no sense for a quick fix. It makes sense for days of work on a real
+The team costs a lot of tokens. On the request above, the two sub-agents used about 150,000 and 170,000 tokens
+of context for one line of code. That makes no sense for a quick fix. It makes sense for days of work on a real
 codebase, on one of the large Claude plans, with the 1 million token context model.
-
-## What is in version 0.1
-
-- The guards: a git guard and a file guard, as hooks that read each command before it runs
-- The team: 17 skills and 5 agents
-- Setup: the templates for the team's files, a settings file for the sandbox, and a script for the auto-mode rules
-- A meter that tells each agent how full its memory is, so it can hand over before it runs out
 
 ## Read more
 
@@ -188,6 +162,6 @@ codebase, on one of the large Claude plans, with the 1 million token context mod
 - **[The index](docs/INDEX.md)**: every skill, agent, rule and template, and what each is for
 - [Word list](docs/GLOSSARY.md)
 
-Found a place where it breaks? Please open an issue.
+This is version 0.1. Found a place where it breaks? Please open an issue.
 
 [MIT license](LICENSE).
