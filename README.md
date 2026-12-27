@@ -57,14 +57,31 @@ Use it when the work is big enough that a wrong result would cost you days.
 
 How one piece of work goes:
 
-1. You say what you want. The planner asks questions and writes a short plan. You approve it.
-2. The lead reads your code and writes down what "done" means for the first step.
-3. The builder plans the code. The lead checks that plan. Then the builder builds, test first.
-4. The lead checks the result itself. It does not take "tests pass" as proof.
-5. The planner reads the changes, and comes back to you before anything is merged.
+1. **You agree the plan.** You say what you want. The planner asks questions, writes a short plan and splits
+   it into steps. Nothing is built until you approve it.
+2. **Each step is built and checked by two agents.**
+   - The lead reads your code and writes down what must be true when the step is done.
+   - The builder writes its plan for the code, and the lead checks that plan.
+   - The builder builds, with a failing test first.
+   - The lead checks the result itself. "The tests pass" is not accepted as proof.
+3. **The planner reads the result** of each step, and starts the next one.
+4. **You decide the merge.** When all steps are done, the planner comes back to you.
 
-Everything they decide is saved in files. If a session ends or Claude's memory is cut short, each one reads its
-files and carries on. You are asked only at real decisions: the scope, the go-ahead to build, the merge.
+You are asked only at real decisions: the scope, the go-ahead to build, the merge.
+
+### Long work, across many sessions
+
+A big feature does not fit in one session, and Claude forgets what is not written down. So the team writes
+things down as it goes, and three skills keep the thread:
+
+| Skill | When | What it does |
+|---|---|---|
+| `/team-kit:checkpoint` | Before Claude's context is compacted, and right after | Saves where everything stands, then rebuilds the context from the files. |
+| `/team-kit:save-session` | At the end of a session | Completes the session's notes, so the next session starts from them. |
+| `/team-kit:upkeep` | Every now and then | Goes through what went wrong or could be better, and turns the good ideas into rules for your project. |
+
+The two agents need none of this: each one keeps its own file up to date, and a new agent started on the same
+step carries on from that file.
 
 ### Start using the team
 
@@ -98,13 +115,14 @@ wrong, and `/team-kit:check-claim` checks one number or statement before you rel
 
 ## What it did on one small request
 
-The request, on a small test project: *"add one small function with its first test."*
+The request, on a small test project: *"add one small function with its first test."* The plan was a function
+`add(a, b)` and one test, `add(2, 3) == 5`.
 
 | What the team did | What that looked like |
 |---|---|
 | Asked before each big step | Three questions: is this the right scope, may I plan, may I build. |
-| Found a problem before any code | The lead saw that the planned test would also pass a broken function that always returns 5. |
-| Proved the test really works | The test failed with the function missing, and failed again on four wrong versions of it. |
+| Found a weak spot before any code | The lead pointed out that a test with one pair of numbers cannot tell a correct `add` from a broken one that just returns 5 every time. It was written down as a known gap. |
+| Proved the test really works | The test failed with the function missing, and failed again on four wrong versions: `a * b`, `a - b`, `a` alone, `b` alone. |
 | Did not trust "done" | The lead did not accept "1 passed". It ran the test again itself and read every result file. |
 | Kept a record | The plan, what had to be true, and the check results, all in files. |
 
