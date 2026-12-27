@@ -50,13 +50,15 @@ An agent is a separate Claude that is started for one job.
 | `implementer` | a helper | Makes one exact edit that someone else has fully written out. |
 | `reviewer` | a helper | Compares a helper's edit with what was asked for. |
 
-## The safety guard (`hooks/`)
+## The guard and the meter (`hooks/`)
 
 | File | What it is for |
 |---|---|
 | `git_guard.py` | Runs before every command. Blocks git commands that throw work away. Asks before push and merge. |
-| `hooks.json` | Tells Claude Code to run the guard. |
+| `hooks.json` | Tells Claude Code to run the guard and the meter. |
 | `selftest.sh` | A test of the guard. Run it in a terminal to see that it works. |
+| `context_meter.py` | Runs after every step an agent takes. Tells the agent how many tokens it has used so far. |
+| `selftest_meter.py` | A test of the meter. |
 
 ## Files that setup copies into your project (`project/`)
 

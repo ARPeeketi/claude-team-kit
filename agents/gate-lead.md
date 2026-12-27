@@ -51,7 +51,7 @@ ritual — your FILES, complete at every step (§6), are the only continuity and
 LIGHT and your MEASURED context reading is ≤ 300k tokens; a FRESH gate-lead is forced at a phase's first gate, after two
 continued gates, and for the arc-close audit. Help the decision: your gate-end CONTINUATION line (seat-file
 HEAD + `GATE_g<N>` FINAL PASS) states your MEASURED context reading in tokens of the 1M window — or "no measured
-reading". THE MEASURED READING = a context-meter message, or the file `<session scratchpad>/context_<your agent id>.json`, where the project has a context meter. This kit ships none yet: without one you report "no measured reading". A % warning names
+reading". THE MEASURED READING = the `CONTEXT METER` message the kit's context hook sends YOU (your own tokens: at the first reading, at every 100k crossed, a distinct line at 900k) and the file `<session scratchpad>/context_<your agent id>.json`; neither present ⇒ "no measured reading". A % warning names
 its frame before any action; an unverifiable frame is a monitor finding, not a sizing fact; rotation needs
 evidence (turn count · measured tokens), never a % alone. **RAISE YOUR HAND at 900k MEASURED tokens of your 1M
 window:** finish the act in hand (the round written, the row posted), files current, RETURN
@@ -206,7 +206,7 @@ RETURN `VERDICT` + pointer — WAIT for acceptance.
   context is the continuity, your new files are the record.
 
 ## 7. Enforcement honesty
-ONE hook fires inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied). No other guard exists here — the write rules, the delete rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the raising terminal/flag, not by this
+TWO hooks fire inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied), and the context meter, which tells you your own token count. No other guard exists here — the write rules, the delete rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the raising terminal/flag, not by this
 frontmatter. Rules (`gate-file.md` · `seat-files.md` · `verification-depth.md` · the repo's CORE + area rules) fire
 on read inside this seat; the method lists live in the skills you invoke (`gate-contract` · `/team-kit:audit-gate` · `gate-mutation`). `maxTurns` reached ⇒ PARTIAL, resumed
 with your context intact. Structural: this definition. Judgment: everything above — held by this prompt,

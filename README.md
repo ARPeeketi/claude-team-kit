@@ -114,13 +114,16 @@ If the whole team is too much, the guards and the single skills still work on th
 
 ## What is in this first version
 
-**Included:** the team (17 skills and 5 agents), the file templates, a setup skill, the git guard, and a settings
-file for the sandbox and the unattended rules.
+**Included:** the team (17 skills and 5 agents), the file templates, a setup skill, the git guard, a context
+meter, and a settings file for the sandbox and the unattended rules.
 
-**Not included yet:** more guards from the author's own setup (a stricter file guard, a checker for instructions
-to helper agents, and a meter that tells an agent how full its memory is). The skill files still mention some of
-them. Where a skill says a guard will stop something and that guard is not in the table above, treat it as
-advice to the agent, not as protection.
+The **context meter** tells each agent how many tokens it has used so far. The team needs this: it plans each
+step to fit in an agent's memory, and an agent that is nearly full has to stop and hand over cleanly. It depends
+on a few details of how Claude Code works today, so if a reading does not arrive the agents carry on without it.
+
+**Not included yet:** more guards from the author's own setup (a stricter file guard, and a checker for
+instructions to helper agents). Where a skill says something will be stopped and it is not in the table above,
+treat it as advice to the agent, not as protection.
 
 **How it was tested:** installed as a plugin on a small test project, then run through setup, the guards, and one
 full round of plan, build and check. The guard has its own test: `bash hooks/selftest.sh`.

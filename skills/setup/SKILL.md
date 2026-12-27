@@ -150,16 +150,16 @@ user can run `bash "<plugin>/hooks/selftest.sh"` from a normal terminal.
 
 ## 7. Say plainly what is not there
 
-- This version ships ONE hook, the git guard. The skills also mention a file-system fence, a brief checker, a
-  session registry and stop-state checks: those exist in the author's setup and are not in this version, so
-  every such line is an instruction the roles follow, with nothing enforcing it. The sandbox and the auto-mode
+- This version ships TWO hooks: the git guard and the context meter. A file-system fence, a brief checker, a
+  session registry and stop-state checks exist in the author's setup and are not in this version, so any
+  rule about them is one the roles follow, with nothing enforcing it. The sandbox and the auto-mode
   rules in the settings starter cover deletion and writes outside the project.
 - The sizing numbers assume a 1M-token context window for the two gate agents.
 - The agents are raised by their full names: `team-kit:gate-lead`, `team-kit:engineer`, `team-kit:locator`,
   `team-kit:implementer`, `team-kit:reviewer`. Check that the session's agent list shows all five; if it does
   not, the plugin is not enabled in this project.
-- There is no context meter in this version. The agents cannot measure how full their memory is, so each gate
-  starts fresh agents, and the "raise a hand at 900k" rule rests on the agent's own judgment.
+- The context meter tells each agent its own token count. It relies on details of Claude Code that are not
+  promised: if an agent reports "no measured reading", each gate simply starts fresh agents. Test: `python3 "<plugin>/hooks/selftest_meter.py"`.
 - The two gate agents keep their lessons in `records/agent_memory/`. They read that file themselves at the start
   of a gate; Claude Code does not load it for them.
 - After a plugin update, run `/team-kit:setup` again. It copies only what is missing; tell the user which of the

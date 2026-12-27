@@ -132,7 +132,8 @@ It will start with questions and a short plan for you to approve. It will not st
 | Git guard | Runs before every command. Blocks git commands that throw away uncommitted work, and every force push. Asks before push and merge. Also blocks test output piped through `head`, `tail` or `grep`. | Yes. Works as soon as the plugin is installed. |
 | Sandbox, and no writing outside the project | A settings file | Yes. You copy the file in during setup. |
 | Rules for unattended ("auto") mode: never delete records, never delete outside the scratch folders, never push or merge without you, never log in to other machines | The same settings file | Yes. |
-| Extra checks from the author's own setup (a stricter file guard, a checker for instructions to helper agents, and others) | Separate programs | **Not yet.** The skills mention them. For now those lines are advice, not something enforced. |
+| Context meter | Runs after every step an agent takes. Tells the agent how many tokens it has used, so it can hand over before it is full. It never blocks anything. | Yes. Works as soon as the plugin is installed. It depends on details of Claude Code that may change; if no reading arrives the agents carry on without it. |
+| Extra checks from the author's own setup (a stricter file guard, a checker for instructions to helper agents, and others) | Separate programs | **Not yet.** |
 
 One thing to know: the git guard is active in every project where the plugin is turned on. There, Claude can
 still switch and create branches. What it cannot do is use git to overwrite a file you have changed: it has to

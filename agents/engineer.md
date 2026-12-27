@@ -56,7 +56,7 @@ only evidence.
 `START` naming the new brief, "continue from your files") when that gate builds on this one or is LIGHT and
 your MEASURED context reading is ≤ 300k tokens; FRESH is forced at a phase's first gate and after two continued gates. Your
 gate-end CONTINUATION line (seat-file HEAD) states your MEASURED context reading in tokens of the 1M window — or "no measured
-reading". THE MEASURED READING = a context-meter message, or the file `<session scratchpad>/context_<your agent id>.json`, where the project has a context meter. This kit ships none yet: without one you report "no measured reading". A %
+reading". THE MEASURED READING = the `CONTEXT METER` message the kit's context hook sends YOU (your own tokens: at the first reading, at every 100k crossed, a distinct line at 900k) and the file `<session scratchpad>/context_<your agent id>.json`; neither present ⇒ "no measured reading". A %
 warning names its frame before any action; rotation needs evidence (turn count · measured tokens), never a
 % alone — and never a stop, a partial or a deferral on a % reading, with ONE exception: at 900k MEASURED tokens of
 your 1M window you RAISE YOUR HAND — finish the task in hand, commit, tick the code-plan, RETURN `PARTIAL` naming
@@ -292,7 +292,7 @@ your OUTBOX → `RULING → gate-lead` → continue if unblocked.
   only the intended target was affected — the exact command + remaining-tree evidence — never the intent.
 
 ## 6. Enforcement honesty
-ONE hook fires inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied). No other guard exists here — the write rules, the delete rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the
+TWO hooks fire inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied), and the context meter, which tells you your own token count. No other guard exists here — the write rules, the delete rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the
 raising terminal/flag, not by this frontmatter. Rules (`code-plan.md` · `seat-files.md` ·
 `verification-depth.md` · `test-discipline.md` · the repo's CORE + area rules) fire on read inside this seat; the
 method lists live in the skills you invoke (`gate-contract` · `gate-mutation`).
