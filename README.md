@@ -92,6 +92,8 @@ This is how one feature goes:
 5. **The planner reads the result** and starts the next step. When all steps are done, it comes back to you,
    and the merge is your decision.
 
+[The usual workflow](docs/WORKFLOW.md) shows this as a flowchart, with the skill for each part.
+
 In the recording above, and on your screen, the skills use their own short names: `solo` is the planner,
 `gate-lead` is the lead, `engineer` is the builder, an `arc` is one feature and a `gate` is one step.
 
@@ -158,6 +160,8 @@ codebase, on one of the large Claude plans, with the 1 million token context mod
 
 ## Read more
 
+- **[The usual workflow](docs/WORKFLOW.md)**: one feature from first idea to merge, as a flowchart, with the
+  skill and agent for each part
 - **[The guide](docs/GUIDE.md)**: how the team works, setup in detail, and exactly what each guard covers
 - **[The index](docs/INDEX.md)**: every skill, agent, rule and template, and what each is for
 - [Word list](docs/GLOSSARY.md)
