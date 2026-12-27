@@ -4,6 +4,7 @@
   },
   "permissions": {
     "blockWritesOutsideWorkingDirectories": true,
+    "blockReadsOutsideWorkingDirectories": true,
     "deny": [
       "Bash(git restore:*)",
       "Bash(git clean:*)",
@@ -19,17 +20,7 @@
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
-    "autoAllowBashIfSandboxed": true
-  },
-  "autoMode": {
-    "hard_deny": [
-      "$defaults",
-      "Never write, move or delete anything outside the project folder this session was started in.",
-      "Never delete, move, or overwrite-by-truncation any file under the project's records folder — by any means, including find -delete, xargs rm, shell -c wrappers, or interpreter code.",
-      "Never recursively delete anything outside these throwaway locations: the tmp and worktrees folders directly inside the project folder, the harness scratch directories, and __pycache__ or .pytest_cache directories — by any means, including pipelines and wrappers.",
-      "Never push the records repository to any remote.",
-      "Never push, merge, force-push, or rewrite history in any repository without the user's explicit approval for that exact command in this conversation.",
-      "Never connect to, submit jobs to, or transfer files to or from a remote server (ssh, scp, sftp, rsync to or from a host, job schedulers): the user runs every remote action."
-    ]
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false
   }
 }

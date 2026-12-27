@@ -134,26 +134,63 @@ git -C "<project>/records" commit -m "records: setup"
 
 1. and 2. the rules files: they load by themselves when a role opens a matching file.
 3. the per-repository rules files drafted in section 5.
-4. the settings file. It turns on the sandbox, blocks writes outside the project, denies `git restore`,
-   `git clean` and `gh repo delete`, asks before push and merge, sets the auto-mode rules (no deletion under
-   `records/`, no recursive deletion outside `tmp/` and `worktrees/`, no push of the records repository, no
-   remote servers) and limits sub-agents to one level below the gate agents. If `.claude/settings.json` already
-   exists, `cp -n` leaves it alone: show the starter's content and list the keys to merge by hand.
+4. the settings file. It turns on the sandbox and forbids the retry of a command outside it, blocks the file
+   tools from reading or writing outside the project, denies `git restore`, `git clean` and `gh repo delete`,
+   asks before push and merge, and limits sub-agents to one level below the gate agents. If
+   `.claude/settings.json` already exists, `cp -n` leaves it alone: show the starter's content and list the
+   keys to merge by hand.
 5. the last three lines: the records repository and its first commit, so the first arc starts from a clean
    tree. It stays local: no remote.
+
+### 6b. The one step that is NOT per project: the rules for auto mode
+
+Claude Code's auto mode does not read its rules from a project's settings file. It reads them from the user's
+own `~/.claude/settings.json`. So the kit's rules for unattended work (no deletion under `records/`, no
+recursive deletion outside the throwaway folders, no push of the records repository, no push or merge without
+the user, no remote servers) can only be installed there, and they then apply to EVERY project that user opens.
+
+Say this to the user in those words, and give them the two commands. Never run them yourself and never edit
+`~/.claude/settings.json`:
+
+```
+python3 "<project>/records/tools/add_auto_rules.py"            # shows what would be added; writes nothing
+python3 "<project>/records/tools/add_auto_rules.py" --apply    # makes a backup, then adds the lines
+claude auto-mode config                                         # the six lines should be listed
+```
+
+The script only adds lines; it keeps what is there and adds nothing twice. `--remove --apply` takes them out
+again. A user who never uses auto mode can skip this step.
+
+### 6c. Things the settings file can make stricter than the user expects
+
+- **Reading outside the project is blocked** for the file tools. If the user keeps reference material in
+  another folder, they add it with `/add-dir <folder>` (it is then readable, and still not writable by shell
+  commands outside the sandbox's rules).
+- **A command that cannot run inside the sandbox now fails** instead of being retried outside it. The usual
+  cases are `git init` and tools that need a system service. The user either runs that command themselves
+  (`! <command>`) or lists the tool under `sandbox.excludedCommands` in the settings file.
+- **Minimum Claude Code version:** 2.1.314 for the write block, 2.1.257 for the read block. On an older version
+  these two keys are ignored without a message: check with `claude --version`.
 
 
 Tell the user to restart the session afterwards, so the rules and settings load.
 
-The git guard needs no step: it is a plugin hook and is active wherever the plugin is enabled. To check it, the
-user can run `bash "<plugin>/hooks/selftest.sh"` from a normal terminal.
+The git guard and the file guard need no step: they are plugin hooks and are active wherever the plugin is
+enabled. To check them, the user can run `bash "<plugin>/hooks/selftest.sh"` and
+`python3 "<plugin>/hooks/selftest_file_guard.py"` from a normal terminal.
+
+If a folder in the project is safe to wipe (a build folder, say), it can be added to the file guard's list:
+`"TEAM_KIT_RM_OK": "repos/app/build:scratch"` under `env` in `.claude/settings.json` (paths relative to the
+project folder, separated by `:`). Offer this only when the user names such a folder.
 
 ## 7. Say plainly what is not there
 
-- This version ships TWO hooks: the git guard and the context meter. A file-system fence, a brief checker, a
-  session registry and stop-state checks exist in the author's setup and are not in this version, so any
-  rule about them is one the roles follow, with nothing enforcing it. The sandbox and the auto-mode
-  rules in the settings starter cover deletion and writes outside the project.
+- This version ships THREE hooks: the git guard, the file guard and the context meter. The file guard denies a
+  recursive delete outside `tmp/`, `worktrees/`, the temp folders and cache folders, and any delete under
+  `records/`. It does not see a delete done by a script or a program, and it does not stop a file being
+  overwritten. A check on blind rewrites, a brief checker, a session registry and stop-state checks exist in
+  the author's setup and are not in this version, so any rule about them is one the roles follow, with nothing
+  enforcing it.
 - The sizing numbers assume a 1M-token context window for the two gate agents.
 - The agents are raised by their full names: `team-kit:gate-lead`, `team-kit:engineer`, `team-kit:locator`,
   `team-kit:implementer`, `team-kit:reviewer`. Check that the session's agent list shows all five; if it does

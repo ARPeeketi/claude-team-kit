@@ -292,7 +292,7 @@ your OUTBOX → `RULING → gate-lead` → continue if unblocked.
   only the intended target was affected — the exact command + remaining-tree evidence — never the intent.
 
 ## 6. Enforcement honesty
-TWO hooks fire inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied), and the context meter, which tells you your own token count. No other guard exists here — the write rules, the delete rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the
+THREE hooks fire inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied), the file guard (a recursive delete is denied outside `tmp/`, `worktrees/`, the temp folders and cache folders · nothing under `records/` is deleted, emptied or moved out), and the context meter, which tells you your own token count. No other guard exists here — the write rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the
 raising terminal/flag, not by this frontmatter. Rules (`code-plan.md` · `seat-files.md` ·
 `verification-depth.md` · `test-discipline.md` · the repo's CORE + area rules) fire on read inside this seat; the
 method lists live in the skills you invoke (`gate-contract` · `gate-mutation`).

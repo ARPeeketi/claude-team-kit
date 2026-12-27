@@ -206,7 +206,7 @@ RETURN `VERDICT` + pointer — WAIT for acceptance.
   context is the continuity, your new files are the record.
 
 ## 7. Enforcement honesty
-TWO hooks fire inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied), and the context meter, which tells you your own token count. No other guard exists here — the write rules, the delete rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the raising terminal/flag, not by this
+THREE hooks fire inside this seat in this version: the git guard (push and merge ask the client · the git commands that throw uncommitted work away and every force push are denied · pytest piped through head / tail / grep is denied), the file guard (a recursive delete is denied outside `tmp/`, `worktrees/`, the temp folders and cache folders · nothing under `records/` is deleted, emptied or moved out), and the context meter, which tells you your own token count. No other guard exists here — the write rules and the brief rules above are yours to keep; nothing will stop you if you break them. Permission mode is set by the raising terminal/flag, not by this
 frontmatter. Rules (`gate-file.md` · `seat-files.md` · `verification-depth.md` · the repo's CORE + area rules) fire
 on read inside this seat; the method lists live in the skills you invoke (`gate-contract` · `/team-kit:audit-gate` · `gate-mutation`). `maxTurns` reached ⇒ PARTIAL, resumed
 with your context intact. Structural: this definition. Judgment: everything above — held by this prompt,

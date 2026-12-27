@@ -130,10 +130,38 @@ It will start with questions and a short plan for you to approve. It will not st
 | Safety part | How it works | In this version? |
 |---|---|---|
 | Git guard | Runs before every command. Blocks git commands that throw away uncommitted work, and every force push. Asks before push and merge. Also blocks test output piped through `head`, `tail` or `grep`. | Yes. Works as soon as the plugin is installed. |
-| Sandbox, and no writing outside the project | A settings file | Yes. You copy the file in during setup. |
-| Rules for unattended ("auto") mode: never delete records, never delete outside the scratch folders, never push or merge without you, never log in to other machines | The same settings file | Yes. |
+| File guard | Runs before every command. Blocks `rm -rf` and `find … -delete` outside the throwaway places (`tmp/` and `worktrees/` in the project, the system temp folders, cache folders). Blocks any delete under `records/`, and moving a record out of it. Deleting single files by name elsewhere is allowed. | Yes. Works as soon as the plugin is installed. |
+| Sandbox, and no reading or writing outside the project | A settings file. It also stops a failed command being tried again outside the sandbox. | Yes. You copy the file in during setup. Needs Claude Code 2.1.314 or later. |
+| Rules for unattended ("auto") mode: never delete records, never delete outside the throwaway places, never push or merge without you, never log in to other machines | Your own user settings (`~/.claude/settings.json`). Auto mode does not read these rules from a project. | Yes, after you run the script setup gives you. The rules then apply in all your projects. |
 | Context meter | Runs after every step an agent takes. Tells the agent how many tokens it has used, so it can hand over before it is full. It never blocks anything. | Yes. Works as soon as the plugin is installed. It depends on details of Claude Code that may change; if no reading arrives the agents carry on without it. |
-| Extra checks from the author's own setup (a stricter file guard, a checker for instructions to helper agents, and others) | Separate programs | **Not yet.** |
+| Extra checks from the author's own setup (one that stops a file being overwritten blindly, a checker for instructions to helper agents, and others) | Separate programs | **Not yet.** |
+
+### The step in your own user settings
+
+Auto mode is the mode where Claude decides by itself which commands are safe to run. Claude Code reads the
+rules for it only from your own settings file, `~/.claude/settings.json`, never from a project. So the kit
+cannot install them for one project. Setup gives you this, to run in a normal terminal:
+
+```
+python3 records/tools/add_auto_rules.py            # shows the six lines it would add; writes nothing
+python3 records/tools/add_auto_rules.py --apply    # makes a backup first, then adds them
+claude auto-mode config                             # check that they are listed
+```
+
+It keeps everything already in the file. `--remove --apply` takes the lines out again. The rules then hold in
+every project you open, not only this one. If you never use auto mode, skip this step.
+
+### A folder that is safe to wipe
+
+If the file guard blocks a folder you do want Claude to clear, such as a build folder, add it under `env` in
+the project's `.claude/settings.json`: `"TEAM_KIT_RM_OK": "repos/app/build"`. Several folders are separated
+by `:`. The paths are relative to the project folder.
+
+### Two things the settings file changes that you may notice
+
+- Claude cannot read files outside the project. Add a folder it needs with `/add-dir <folder>`.
+- A command that cannot run inside the sandbox fails instead of running outside it. Run it yourself with
+  `! <command>`, or list the tool under `sandbox.excludedCommands`.
 
 One thing to know: the git guard is active in every project where the plugin is turned on. There, Claude can
 still switch and create branches. What it cannot do is use git to overwrite a file you have changed: it has to

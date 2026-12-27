@@ -50,13 +50,15 @@ An agent is a separate Claude that is started for one job.
 | `implementer` | a helper | Makes one exact edit that someone else has fully written out. |
 | `reviewer` | a helper | Compares a helper's edit with what was asked for. |
 
-## The guard and the meter (`hooks/`)
+## The guards and the meter (`hooks/`)
 
 | File | What it is for |
 |---|---|
 | `git_guard.py` | Runs before every command. Blocks git commands that throw work away. Asks before push and merge. |
-| `hooks.json` | Tells Claude Code to run the guard and the meter. |
-| `selftest.sh` | A test of the guard. Run it in a terminal to see that it works. |
+| `file_guard.py` | Runs before every command. Blocks `rm -rf` and `find … -delete` outside the throwaway folders, and any delete under `records/`. |
+| `hooks.json` | Tells Claude Code to run the two guards and the meter. |
+| `selftest.sh` | A test of the git guard. Run it in a terminal to see that it works. |
+| `selftest_file_guard.py` | A test of the file guard. It deletes nothing. |
 | `context_meter.py` | Runs after every step an agent takes. Tells the agent how many tokens it has used so far. |
 | `selftest_meter.py` | A test of the meter. |
 
@@ -112,6 +114,7 @@ Empty forms. Each role fills in a copy.
 |---|---|
 | `run_tests.py` | Runs a test command and saves everything it prints, with where and on which version it ran. |
 | `phase_a_sweep.py` | Checks a notes file for the usual slips before Claude's memory is cut short. |
+| `add_auto_rules.py` | For you to run once: adds the rules for unattended mode to your own user settings, with a backup. |
 | `README.md` | A list of the tools, so an agent looks here before writing a new script. |
 
 ### Starters (`project/starters/`)

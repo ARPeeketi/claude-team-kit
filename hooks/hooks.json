@@ -1,11 +1,12 @@
 {
-  "description": "claude-team-kit: a git guard (push and merge always ask; git commands that throw uncommitted work away, and force pushes, are denied; pytest piped through head/tail/grep is denied) and a context meter that tells each agent how many tokens are in its own context.",
+  "description": "claude-team-kit: a git guard (push and merge always ask; git commands that throw uncommitted work away, and force pushes, are denied; pytest piped through head/tail/grep is denied), a file guard (a recursive delete is denied outside the throwaway folders; nothing under records/ is deleted) and a context meter that tells each agent how many tokens are in its own context.",
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\"", "timeout": 10 }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\"", "timeout": 10 },
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/file_guard.py\"", "timeout": 10 }
         ]
       }
     ],

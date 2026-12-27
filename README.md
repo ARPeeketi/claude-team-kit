@@ -36,8 +36,9 @@ of context to write one line of code. Use the team when a wrong result would cos
 
 What you need:
 
-- A recent version of Claude Code.
-- `python3` on your PATH. The two hooks are Python scripts.
+- Claude Code 2.1.314 or later. Older versions ignore the setting that stops writes outside the project.
+- `python3` on your PATH. The three hooks are Python scripts. Tested on macOS; Linux should work; Windows is
+  not tested.
 - The `superpowers` plugin. It is declared as a dependency. If Claude Code does not add it by itself, run
   `/plugin install superpowers@claude-plugins-official` first.
 - For the whole team only: the strongest model with the 1 million token context window for the two agents. With
@@ -73,8 +74,10 @@ Claude Code already has a sandbox. This kit turns it on and adds its own guards 
 |---|---|---|---|
 | **Git guard** | Git commands that throw away work you have not committed: `git restore`, `git reset --hard`, `git clean`, the forms of `git checkout` that overwrite files, `git branch -D` and `git branch -f`. Every kind of force push. `gh repo delete`. | A hook that reads each command before it runs. | As soon as the plugin is installed. |
 | **Ask first** | Every `git push` and `git merge`. Deleting a stash. On GitHub: merging a pull request, deleting a release, archiving or renaming a repository, and any `gh api` call that writes. | The same hook. | As soon as the plugin is installed. |
-| **Sandbox** | Commands that write outside your project folder. | Claude Code's sandbox, turned on by the settings file. | After setup, when you copy in the settings file. |
-| **Rules for running unattended** | Deleting your records. Deleting anything outside the two scratch folders. Pushing or merging without your yes. Logging in to other machines. | Claude Code's auto mode, with the rules from the settings file. | After setup, in auto mode. |
+| **File guard** | `rm -rf` and `find … -delete` anywhere except the throwaway places: `tmp/` and `worktrees/` in your project, the system temp folders, and cache folders such as `__pycache__` and `node_modules`. Any delete under `records/`. | A second hook that reads each command before it runs. | As soon as the plugin is installed. |
+| **Sandbox** | Commands that write outside your project folder. A failed command being tried again outside the sandbox. | Claude Code's sandbox, turned on by the settings file. | After setup, when you copy in the settings file. |
+| **Nothing outside the project** | Claude's file tools reading or writing outside your project folder. | Two Claude Code settings, in the same file. | After setup. |
+| **Rules for running unattended** | Deleting your records. Deleting anything outside the throwaway places. Pushing or merging without your yes. Logging in to other machines. | Claude Code's auto mode. It reads these rules only from your own user settings, so setup gives you a small script that adds them there. | After that one step, in auto mode, in all your projects. |
 | **Limits on the agents** | Helper agents cannot start more agents. | The tools each agent is given, and a setting that limits how deep agents may start agents. | After setup. |
 
 One more limit is a rule and not a block: only the builder changes your code, apart from a helper that the
@@ -91,8 +94,13 @@ without a question. The sandbox is the hard wall. The guard catches the common m
 The guard also stops one thing that is not git: test output piped through `head`, `tail` or `grep`, because the
 pipe closing early can kill the tests without a message.
 
-The guard is active in every project where the plugin is turned on. To switch it off somewhere, disable the
-plugin in that project.
+**What the file guard does not do.** Claude can still delete single files by name, because it has to be able
+to remove what it made. The guard stops the command that wipes a whole folder. It does not see a delete done
+by a script or a program, and it does not stop a file being overwritten. If one of your folders is safe to
+wipe, such as a build folder, you can add it to the guard's list; the guide says how.
+
+Both guards are active in every project where the plugin is turned on. To switch them off somewhere, disable
+the plugin in that project.
 
 ## The team: who does what
 
@@ -143,19 +151,22 @@ A usual setup has one agent that plans, builds and then reports that it is done.
 
 ## What is in version 0.1
 
-**Included:** the team (17 skills and 5 agents), the file templates, a setup skill, the git guard, a context
-meter, and a settings file for the sandbox and the unattended rules.
+**Included:** the team (17 skills and 5 agents), the file templates, a setup skill, the git guard, the file
+guard, a context meter, a settings file for the sandbox, and a script that adds the unattended rules to your
+user settings.
 
 The **context meter** tells each agent how many tokens it has used so far. The team needs this: it plans each
 step to fit in an agent's memory, and an agent that is nearly full has to stop and hand over cleanly. It depends
 on a few details of how Claude Code works today, so if a reading does not arrive the agents carry on without it.
 
-**Not included yet:** more guards from the author's own setup (a stricter file guard, and a checker for
-instructions to helper agents).
+**Not included yet:** more checks from the author's own setup (one that stops a file being overwritten
+blindly, and a checker for instructions to helper agents).
 
-**How it was tested:** installed as a plugin on a small test project, then run through setup, the guards, and
-one full step of plan, build and check. The merge at the end was not run in that test. The guard has its own
-test, 72 cases on throwaway repositories. From a clone of this repository, run `bash hooks/selftest.sh`.
+**How it was tested:** installed as a plugin on a small test project, then run through setup, the git guard,
+and one full step of plan, build and check. The merge at the end was not run in that test. The file guard and
+the stricter settings were added after that test and have not yet been through a full run. Each guard has
+its own test on throwaway folders: 72 cases for the git guard and 57 for the file guard. From a clone of this
+repository, run `bash hooks/selftest.sh` and `python3 hooks/selftest_file_guard.py`.
 
 ## Read more
 
