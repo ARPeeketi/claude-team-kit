@@ -1,0 +1,16 @@
+{
+  "name": "claude-team-kit",
+  "owner": { "name": "ARPeeketi" },
+  "metadata": {
+    "description": "A team for Claude Code that checks its own work, inside guardrails: contract before code, a second agent audits, everything on file.",
+    "version": "0.1.0"
+  },
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "team-kit",
+      "source": "./",
+      "description": "A team for Claude Code that checks its own work: a contract before any code, a second agent that audits, everything on file. Built for long projects."
+    }
+  ]
+}

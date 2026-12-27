@@ -1,0 +1,13 @@
+{
+  "description": "claude-team-kit safeguards: a guard on git commands (push and merge always ask; destructive git is denied).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+---
+paths:
+  - "records/audits/**"
+  - "records/plans/**"
+  - "records/specs/**"
+  - "records/planning/sessions/**"
+---
+# Verification depth — the write-shape laws (one home; protocol §20's third ★; fires on every seat's artifact at the moment of writing)
+- [vd-1] A sentence carrying verified / proven / confirmed / checked / cleared names its DEPTH — located · resolved · followed-to-producer · measured — and its INSTRUMENT.
+- [vd-2] A semantic ban's check is a READ — a string search clears only a string.
+- [vd-3] A count is produced by WALKING output; a regex walk is still a pattern — LOAD the structure, assign every id to one class, let the sum fall out; a total is never typed.
+- [vd-4] A client reason is QUOTED or ABSENT — never paraphrased into a RULED clause (a clause with no quote is your proposal; ask it).
+- [vd-5] A claim's defect is that its truth depends on a value it does not own — state the STRUCTURE, date the CONTINGENT.
+- [vd-6] An absence is a finding about the SEARCH until the neighbouring statement is read; a scope-bounded absence is not an absence.
+- [vd-7] An empty class is a finding about the PROBE until the probe is shown able to fill it — a control asserts the PROBE's output, never the input.
+- [vd-8] A retraction invalidates every claim that DEPENDED on it, not only those that mentioned it (dependency, not copy) — walk the dependents; a retraction bounds a REGION, opener and closer, naming what survives.
+- [vd-9] Agreement between two seats is not evidence; disagreement is the instrument.
+- [vd-10] A wrong number that changes no decision is caught only by disagreement — invite it.
+- [vd-11] An errored or empty check is indistinguishable from a passing one — assert exit status; a wrapper's exit code is not the test result.
+- [vd-12] Having read a line is not having read it for THIS question.
+- [vd-13] An answer that removes work from you is the one to check hardest.
+- [vd-14] A window print carries no line numbers — the Grep tool (`-n`) or a Read window, or cite nothing.
+- [vd-15] A status field carries its scope in its NAME (`PLAN-STATUS` · `PHASE-STATUS` · `LEDGER-STATUS`) or an explicit "as of".
+- [vd-16] Severity claims carry the same depth discipline as facts — an alarm is a claim.
+- [vd-17] An "identical N/N" count names WHAT it compared against — settings variants on one build are not the build vs `main`.
+- [vd-18] Corollaries carried by this pass: a probe that changed TWO variables attributes to NEITHER — change one, re-run · a measured contradiction the working explanation cannot account for stays OPEN and blocks what rests on it until the EXACT failure mode is probed · search the record before raising a doubt, and cite the search's reach.

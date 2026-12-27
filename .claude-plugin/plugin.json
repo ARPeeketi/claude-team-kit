@@ -1,0 +1,9 @@
+{
+  "name": "team-kit",
+  "version": "0.1.0",
+  "author": { "name": "ARPeeketi" },
+  "license": "MIT",
+  "description": "A gate-by-gate engineering team for long-running work in Claude Code: a spec agreed with you, a contract before any code, a second agent that audits the first, and files that survive a compaction.",
+  "dependencies": ["superpowers@claude-plugins-official"],
+  "network": { "hosts": [] }
+}
