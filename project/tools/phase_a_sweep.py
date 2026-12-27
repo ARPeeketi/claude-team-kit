@@ -55,12 +55,15 @@ def main():
         f.append(f"A1 {nows} NOW:/STATE lines — exactly one, REPLACED in place")
     # A2
     m_sw = re.search(r"SWEPT-THROUGH[^⟦\n]*⟦([^⟧]+)⟧", text)
-    if not m_sw:
+    # a file that has never been swept says `SWEPT-THROUGH: none`: every unit is then unfolded (A4), no A2
+    never_swept = re.search(r"SWEPT-THROUGH:?\**\s*`?none\b", text) is not None
+    if not m_sw and not never_swept:
         f.append("A2 no `SWEPT-THROUGH` marker naming a unit — the delta sweep has no anchor")
     # A3 + A4
     opener_ids = [m.group(1).strip() for m in OPENER.finditer(text)]
     closers = set(c.strip() for c in CLOSER.findall(text))
-    m_idx = re.search(r"\*\*INDEX:\*\*(.*)", text)
+    # the INDEX is one line `**INDEX:** …` (a session file) or a `## INDEX` region (a seat file)
+    m_idx = re.search(r"\*\*INDEX[^*\n]*:\*\*(.*)", text) or re.search(r"^## INDEX[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     idx_ids = []
     if m_idx:
         for uid in ID.findall(m_idx.group(1)):
@@ -76,7 +79,12 @@ def main():
             f.append("A3 units with an opener but NOT in the INDEX (the INDEX is rebuilt at every append): "
                      + ", ".join("⟦" + u + "⟧" for u in missing))
     else:
-        f.append("A3 no `**INDEX:**` line — a resume cannot open the record at the unit")
+        f.append("A3 no `**INDEX:**` line and no `## INDEX` region — a resume cannot open the record at the unit")
+    if never_swept and not m_sw:
+        unfolded = [o for o in opener_ids if not o.startswith("C-")]
+        if unfolded:
+            f.append("A4 never swept (`SWEPT-THROUGH: none`); units with no distill verdict yet: "
+                     + ", ".join("⟦" + u + "⟧" for u in unfolded))
     if m_sw:
         sw = m_sw.group(1).strip()
         # "after" = INDEX order when an INDEX exists (the INDEX is the append order), else opener order in the file

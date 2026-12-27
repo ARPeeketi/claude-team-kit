@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up a project folder for claude-team-kit — create the folder layout, a local records repository, and copy the plugin's rules, templates, protocol and tools into it. Use once per project, before the first /team-kit:solo-arc, or when the user asks to set up, install into, or prepare a project for claude-team-kit. Also use to check an existing setup (it reports what is missing and changes nothing until told to).
+description: Set up a project folder for claude-team-kit — create the folder layout and the records folders, copy the plugin's templates, protocol and tools into them, and give the user the few commands that install the rules files, the settings file and the local records repository. Use once per project, before the first /team-kit:solo-arc, or when the user asks to set up, install into, or prepare a project for claude-team-kit. Also use to check an existing setup (it reports what is missing and changes nothing until told to).
 ---
 
 # setup — prepare a project folder
@@ -10,11 +10,14 @@ puts those in place. It never overwrites a file and never touches a code reposit
 
 ## Rules for this skill
 
-- Show the plan first. Write nothing until the user says go.
-- Never overwrite: a file that already exists is listed as KEPT and left alone.
+- Show the plan, with every file named, and wait. Write nothing until the user says go.
+- Never overwrite: copy with `cp -n`; a file that already exists is reported as KEPT.
+- Copy files with `cp -n`, one plain command per Bash call. Do not read a file and write it out again.
 - Never write inside a code repository, and never run `git` in one.
-- Do not edit `.claude/settings.json`. Print the suggested settings and let the user paste them.
-- Use the Write tool for new files. One plain command per Bash call.
+- **Do not write anything under `.claude/`** (rules files, settings). Claude Code protects that folder and asks
+  the user about every file. Those copies are the USER'S: section 6 gives them the commands.
+- **Do not run `git init`.** The sandbox blocks git's own files. That command is also the user's (section 6).
+- If a command is refused, do not retry it another way. Say what was refused and give the user the command.
 
 ## 1. Find the two folders
 
@@ -24,6 +27,8 @@ puts those in place. It never overwrites a file and never touches a code reposit
 - **The plugin folder** is `${CLAUDE_PLUGIN_ROOT}`. If that did not turn into a path, it is two levels above
   this skill's base directory (shown when the skill loads; it ends in `skills/setup`). The files to copy are
   under `<plugin folder>/project/`.
+- **If you cannot read the plugin folder** (a sandbox or a read block refuses it), stop and tell the user to run
+  `/add-dir <plugin folder>`. You only read from it.
 
 ## 2. Report what exists
 
@@ -33,10 +38,12 @@ List, for each item below, PRESENT or MISSING. Change nothing yet.
 <project>/
   repos/                         the code repositories, one folder each
   records/                       a local git repository for specs, plans, gate files and session files
-    specs/PROTOCOL.md
+    specs/PROTOCOL.md  specs/GLOSSARY.md
     templates/
     tools/
     planning/sessions/
+    planning/SKILL_UPGRADE_QUEUE.md   what the work taught, waiting to become a rule
+    TODO.md                           wants and deferred work
     plans/
     audits/
     canon/rules_history/
@@ -46,37 +53,46 @@ List, for each item below, PRESENT or MISSING. Change nothing yet.
   tmp/
   worktrees/
   .claude/rules/                 the rules files, plus one <repo>.md per code repository
+  .claude/settings.json          the settings starter
 ```
 
 Ask where the code repositories are. If they are not under `repos/`, tell the user the skills name them as
 `repos/<repo>`, and let the user move them; do not move a repository yourself.
 
+Ask, per repository, for its test command. Do not guess it; "none yet" is a valid answer.
+
 ## 3. Show the plan and wait for go
 
-One line per action: each folder to create, each file to copy with its source and destination, and
-`git init` for `records/` if it is not a repository yet. Then stop and ask.
+List the plugin's files (`ls` of `project/rules`, `project/templates`, `project/tools`) and show:
 
-## 4. On go: create and copy
+- the folders you will create;
+- every file you will copy into `records/`, by name, with its destination;
+- the commands the USER will run afterwards (section 6).
 
-| from the plugin folder | to the project |
-|---|---|
-| `project/rules/*.md` | `.claude/rules/` |
-| `project/templates/*.md` | `records/templates/` |
-| `project/PROTOCOL.md` | `records/specs/PROTOCOL.md` |
-| `project/tools/*.py` | `records/tools/` |
-| `docs/GLOSSARY.md` | `records/specs/GLOSSARY.md` |
+Then stop and ask.
 
-Read each source file and write it to its destination with the Write tool. Then:
+## 4. On go: create the folders and copy into `records/`
 
-- Create the two agent memory files from `records/templates/AGENT_MEMORY.md` (the header only).
-- `git -C <project>/records init` if needed. Records stay local: do not add a remote.
-- Only if the user asks for it: copy `project/starters/params.md` to `.claude/rules/params.md` (a table for
-  values the user has ruled).
+Create the folders by writing into them or with `mkdir -p` on the full list in one command. Then copy:
 
-## 5. One rules file per code repository
+| from the plugin folder | to the project | command |
+|---|---|---|
+| `project/templates/*.md` | `records/templates/` | `cp -n <plugin>/project/templates/*.md <project>/records/templates/` |
+| `project/tools/*.py` | `records/tools/` | `cp -n <plugin>/project/tools/*.py <project>/records/tools/` |
+| `project/PROTOCOL.md` | `records/specs/PROTOCOL.md` | `cp -n` |
+| `docs/GLOSSARY.md` | `records/specs/GLOSSARY.md` | `cp -n` |
+| `project/starters/SKILL_UPGRADE_QUEUE.md` | `records/planning/SKILL_UPGRADE_QUEUE.md` | `cp -n` |
+| `project/starters/TODO.md` | `records/TODO.md` | `cp -n` |
 
-For each repository, write `.claude/rules/<repo>.md` with this shape and ask the user for the test command.
-Do not guess it.
+Then write, with the Write tool:
+
+- the two agent memory files, from the header of `records/templates/AGENT_MEMORY.md`;
+- one draft rules file per code repository at `records/setup/<repo>.md` (section 5) — a draft, because the
+  real place is under `.claude/`.
+
+Check the result with one `ls` per folder and compare the counts with the plugin's.
+
+## 5. The rules file for a code repository (the draft)
 
 ```markdown
 ---
@@ -87,8 +103,8 @@ paths:
 # <repo> — rules for anyone touching it
 
 ## TEST TRUTH
-- command: <the exact test command, with the interpreter's path and the folder it runs in>
-- result: <passed / failed / skipped> at <repo>@<sha>, <date>
+- command: <the exact test command, with the interpreter's path and the folder it runs in — or "none yet">
+- result: <passed / failed / skipped> at <repo>@<sha>, <date> — or "none yet"
 - log: <path>
 
 ## TRAPS (one line each: NEVER / ALWAYS)
@@ -96,29 +112,38 @@ paths:
 ## CONTRACTS (index)
 ```
 
-Run the test command once only if the user asks; otherwise leave the result line for the first arc.
+## 6. Hand the user their commands
 
-## 6. The safeguards (the settings file is the user's to install)
-
-The plugin ships a settings starter at `<plugin folder>/project/starters/settings.json`. It turns on:
-
-- the sandbox for every shell command, and a block on writes outside the project folder;
-- deny rules for `git restore`, `git clean` and `gh repo delete`; ask rules for push, merge and other remote
-  changes;
-- the auto-mode rules: no deletion under `records/`, no recursive deletion outside `tmp/` and `worktrees/`, no
-  push of the records repository, no push or merge without the user's approval, no connection to a remote server;
-- `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` = 2: the two gate agents raise workers, and workers raise nothing.
-
-A session may be refused when it writes its own settings file, and it should not try. Show the user the file's
-content and give them this command to run themselves (or, if `.claude/settings.json` already exists, list the
-keys to merge by hand):
+Print ONE block for the user to paste into a normal terminal, with the real paths filled in, and say what each
+line does:
 
 ```
-cp "<plugin folder>/project/starters/settings.json" "<project>/.claude/settings.json"
+mkdir -p "<project>/.claude/rules"
+cp -n "<plugin>"/project/rules/*.md "<project>/.claude/rules/"
+cp -n "<project>"/records/setup/*.md "<project>/.claude/rules/"
+cp -n "<plugin>/project/starters/settings.json" "<project>/.claude/settings.json"
+git -C "<project>/records" init -b main
+git -C "<project>/records" add -A
+git -C "<project>/records" commit -m "records: setup"
 ```
+
+1. and 2. the rules files: they load by themselves when a role opens a matching file.
+3. the per-repository rules files drafted in section 5.
+4. the settings file. It turns on the sandbox, blocks writes outside the project, denies `git restore`,
+   `git clean` and `gh repo delete`, asks before push and merge, sets the auto-mode rules (no deletion under
+   `records/`, no recursive deletion outside `tmp/` and `worktrees/`, no push of the records repository, no
+   remote servers) and limits sub-agents to one level below the gate agents. If `.claude/settings.json` already
+   exists, `cp -n` leaves it alone: show the starter's content and list the keys to merge by hand.
+5. the last three lines: the records repository and its first commit, so the first arc starts from a clean
+   tree. It stays local: no remote.
+
+Only if the user asked for it, add:
+`cp -n "<plugin>/project/starters/params.md" "<project>/.claude/rules/params.md"`.
+
+Tell the user to restart the session afterwards, so the rules and settings load.
 
 The git guard needs no step: it is a plugin hook and is active wherever the plugin is enabled. To check it, the
-user can run `bash "<plugin folder>/hooks/selftest.sh"` from a normal terminal.
+user can run `bash "<plugin>/hooks/selftest.sh"` from a normal terminal.
 
 ## 7. Say plainly what is not there
 
@@ -135,5 +160,5 @@ user can run `bash "<plugin folder>/hooks/selftest.sh"` from a normal terminal.
 
 ## 8. Report
 
-List what was created, what was copied, and what was kept. End with the next step:
-`/team-kit:solo-arc <the first small change>`.
+List what was created, what was copied, what was kept, and the commands still owed by the user. End with the
+next step: `/team-kit:solo-arc <the first small change>`.

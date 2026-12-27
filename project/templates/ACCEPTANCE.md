@@ -7,6 +7,7 @@
 ## PROOF ⑵ PRE-ARC vs POST-ARC — measured
 | production file | + | − | what changed (one line) |
 |---|---|---|---|
+
 | removed symbol | where (commit) | its ruling |
 |---|---|---|
 config keys added → resolve in every maintained copy: <n>/<n> · new modules wired: <n>/<n> (import lines opened) · WHAT THE CLIENT GETS (domain terms): 1 … 2 …
