@@ -134,7 +134,7 @@ git -C "<project>/records" commit -m "records: setup"
 
 1. and 2. the rules files: they load by themselves when a role opens a matching file.
 3. the per-repository rules files drafted in section 5.
-4. the settings file. It turns on the sandbox and forbids the retry of a command outside it, blocks the file
+4. the settings file. It turns on the sandbox, blocks the file
    tools from reading or writing outside the project, denies `git restore`, `git clean` and `gh repo delete`,
    asks before push and merge, and limits sub-agents to one level below the gate agents. If
    `.claude/settings.json` already exists, `cp -n` leaves it alone: show the starter's content and list the
@@ -165,9 +165,10 @@ again. A user who never uses auto mode can skip this step.
 
 - **Reading outside the project is blocked**, for the file tools and for sandboxed shell commands in the home
   folder. If the user keeps reference material in another folder, they add it with `/add-dir <folder>`.
-- **A command that cannot run inside the sandbox now fails** instead of being retried outside it. The usual
-  cases are `git init` and tools that need a system service. The user either runs that command themselves
-  (`! <command>`) or lists the tool under `sandbox.excludedCommands` in the settings file.
+- **A command that cannot run inside the sandbox** (`git worktree add` is the usual one) is retried outside
+  it, and that retry asks the user. A user who wants no retry at all can add
+  `"allowUnsandboxedCommands": false` under `sandbox`; the team then cannot create its worktrees unless
+  `git worktree` is listed under `sandbox.excludedCommands`. Do not add it for them.
 - **Minimum Claude Code version:** 2.1.314 for the write block, 2.1.257 for the read block. On an older version
   these two keys are ignored without a message: check with `claude --version`.
 
