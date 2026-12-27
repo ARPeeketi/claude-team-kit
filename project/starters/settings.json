@@ -13,9 +13,7 @@
       "Bash(git push:*)",
       "Bash(git merge:*)",
       "Bash(gh pr merge:*)",
-      "Bash(gh api:*)",
-      "Bash(gh release delete:*)",
-      "Bash(dangerouslyDisableSandbox:true)"
+      "Bash(gh release delete:*)"
     ]
   },
   "sandbox": {

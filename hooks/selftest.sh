@@ -10,7 +10,7 @@ pass=0; fail=0
 if [ -f "$HOOKS_DIR/git_guard.py" ]; then pass=$((pass+1)); echo "PASS (exists) hook file git_guard.py"; else fail=$((fail+1)); echo "FAIL hook file MISSING: git_guard.py"; fi
 
 root=$(mktemp -d "$TMPDIR/git_guard_selftest_XXXXXX")
-repo="$root/docsrepo"      # a dummy repo checked out on main
+repo="$root/repo"          # a dummy repo checked out on main
 mkdir -p "$repo" && git -C "$repo" init -q -b main >/dev/null 2>&1 && git -C "$repo" -c user.name=selftest -c user.email=selftest@example.invalid commit -q --allow-empty -m init >/dev/null 2>&1
 
 bash_json() { python3 -c "import json,sys; print(json.dumps({'tool_name':'Bash','tool_input':{'command':sys.argv[1]},'cwd':sys.argv[2]}))" "$1" "$2"; }
@@ -35,9 +35,9 @@ t 2 "chained push -> deny"                             "$(bash_json "git -C $rep
 t 2 "force push -> deny"                               "$(bash_json "git -C $repo push --force origin main" "$root")"
 
 echo "== the repo commits on main =="
-tq "commit on main -> quiet allow (no branch confinement here)" "$(bash_json "git -C $repo commit -m msg" "$root")"
+tq "commit on main -> quiet allow" "$(bash_json "git -C $repo commit -m msg" "$root")"
 tq "add -A on main -> quiet allow"                     "$(bash_json "git -C $repo add -A" "$root")"
-tq "add <path> -> quiet allow"                         "$(bash_json "git -C $repo add REBUILD/PROGRESS.md" "$root")"
+tq "add <path> -> quiet allow"                         "$(bash_json "git -C $repo add notes.md" "$root")"
 tq "git status / log / diff -> quiet"                  "$(bash_json "git -C $repo status" "$root")"
 
 echo "== gh: remote state =="
@@ -45,15 +45,44 @@ t 2 "gh repo delete -> deny"                           "$(bash_json 'gh repo del
 ta "gh pr merge -> ask"                                "$(bash_json 'gh pr merge 5 --squash' "$root")"
 tq "gh repo view -> quiet"                             "$(bash_json 'gh repo view someone/dummy' "$root")"
 
-echo "== the destructive classes (the global Edit-to-undo rule) =="
-t 2 "git restore"                                      "$(bash_json 'git restore 00-EXECUTIVE.md' "$repo")"
-t 2 "git checkout -- file"                             "$(bash_json 'git checkout -- 00-EXECUTIVE.md' "$repo")"
+echo "== the commands that throw work away =="
+t 2 "git restore"                                      "$(bash_json 'git restore README.md' "$repo")"
+t 2 "git checkout -- file"                             "$(bash_json 'git checkout -- README.md' "$repo")"
 t 2 "git reset --hard"                                 "$(bash_json 'git reset --hard HEAD~1' "$repo")"
 t 2 "git clean"                                        "$(bash_json 'git clean -fd' "$repo")"
 t 2 "git branch -D"                                    "$(bash_json 'git branch -D topic' "$repo")"
 t 2 "git show REV:file > file"                         "$(bash_json 'git show HEAD~1:README.md > README.md' "$repo")"
 ta "git stash drop -> ask"                             "$(bash_json 'git stash drop' "$repo")"
 tq "git switch -c topic -> quiet"                      "$(bash_json 'git switch -c topic' "$repo")"
+t 2 "force push by +ref -> deny"                       "$(bash_json 'git push origin +main' "$repo")"
+t 2 "push --mirror -> deny"                            "$(bash_json 'git push --mirror origin' "$repo")"
+t 2 "push --force-with-lease -> deny"                  "$(bash_json 'git push --force-with-lease origin main' "$repo")"
+t 2 "bash -c \"git reset --hard\" -> deny"              "$(bash_json 'bash -c "git reset --hard"' "$repo")"
+t 2 "env X=1 git clean -fd -> deny"                    "$(bash_json 'env X=1 git clean -fd' "$repo")"
+t 2 "git reset --keep -> deny"                         "$(bash_json 'git reset --keep HEAD~1' "$repo")"
+tq "plain git reset (un-stage only) -> quiet"          "$(bash_json 'git reset' "$repo")"
+tq "git reset --soft -> quiet"                         "$(bash_json 'git reset --soft HEAD~1' "$repo")"
+t 2 "git switch -f -> deny"                            "$(bash_json 'git switch -f main' "$repo")"
+t 2 "git branch -f -> deny"                            "$(bash_json 'git branch -f topic HEAD' "$repo")"
+ta "git stash clear -> ask"                            "$(bash_json 'git stash clear' "$repo")"
+
+echo "== checkout: branches allowed, overwriting files denied =="
+: > "$repo/README.md"
+tq "git checkout main (a branch) -> quiet"             "$(bash_json 'git checkout main' "$repo")"
+tq "git checkout -b feature -> quiet"                  "$(bash_json 'git checkout -b feature' "$repo")"
+t 2 "git checkout . -> deny"                           "$(bash_json 'git checkout .' "$repo")"
+t 2 "git checkout README.md (a file) -> deny"          "$(bash_json 'git checkout README.md' "$repo")"
+t 2 "git checkout HEAD~1 -- README.md -> deny"         "$(bash_json 'git checkout HEAD~1 -- README.md' "$repo")"
+t 2 "git checkout -f main -> deny"                     "$(bash_json 'git checkout -f main' "$repo")"
+
+echo "== gh api: reads pass, writes ask · pytest piped through truncation =="
+tq "gh api (a read) -> quiet"                          "$(bash_json 'gh api repos/someone/dummy' "$root")"
+ta "gh api -X DELETE -> ask"                           "$(bash_json 'gh api -X DELETE repos/someone/dummy/issues/1' "$root")"
+ta "gh api -f field=… -> ask"                          "$(bash_json 'gh api repos/someone/dummy/issues -f title=x' "$root")"
+ta "gh release delete -> ask"                          "$(bash_json 'gh release delete v1' "$root")"
+t 2 "pytest | tail -> deny"                            "$(bash_json 'pytest -q | tail -5' "$repo")"
+t 2 "python -m pytest | grep -> deny"                  "$(bash_json 'python -m pytest | grep FAIL' "$repo")"
+tq "pytest alone -> quiet"                             "$(bash_json 'pytest -q' "$repo")"
 
 echo "== data is not a command · the crash net · the stale lock line =="
 tq "a git push line inside a heredoc body is DATA"     "$(bash_json "cat <<'DOC'

@@ -7,14 +7,22 @@ It reads the command the Bash tool is about to run, finds every `git` and `gh` i
   - `git push` / `git merge`: a GUARD-ISSUED ask, every time, in every form — the settings ask rule
     `Bash(git push:*)` is a prefix match and cannot see `git -C <repo> push`; a chained one is denied
     (the prompt must cover exactly one command); a force-push is denied.
-  - the destructive classes are denied (undo with an edit, never with git): restore · checkout ·
-    reset --hard/--mixed · clean · branch -D / -f · switch -f · `git show REV:file > file`;
-    `stash drop|clear` asks.
-  - gh: `repo delete` denied; `pr merge` / `api` / `release delete` / `repo archive|rename` ask.
+    (`-f`, `--force…`, `--mirror`, a `+<ref>` refspec).
+  - the commands that throw uncommitted work away are denied: restore · the checkout forms that
+    overwrite files (`checkout -- <path>`, `checkout .`, `-f`; switching or creating a branch is
+    allowed) · reset --hard/--merge/--keep · clean · branch -D / -f · switch -f ·
+    `git show REV:file > file`; `stash drop|clear` asks.
+  - gh: `repo delete` denied; `pr merge` / `release delete` / `repo archive|rename` and an `api`
+    call that WRITES (a method other than GET, or fields / a body) ask; a read-only `api` call passes.
   - a stale 0-byte index.lock is reported with the command for the user (never deleted here) ·
-    a crash of this guard becomes an ask, never a silent allow · pytest piped through head / tail /
-    grep is denied (SIGPIPE kills its subprocesses).
-Every row is pinned in this folder's selftest.sh, on throwaway repos only.
+    a crash of this guard becomes an ask, never a silent allow.
+  - NOT git, and here because it loses work the same silent way: pytest piped through head / tail /
+    grep is denied (the pipe closing early kills pytest's subprocesses).
+Reach: direct commands, the usual wrappers (sudo · command · env · nohup · nice · time · xargs) and a
+`bash|sh|zsh -c "<command>"` string. It does not follow scripts, aliases or `eval`: it is a guard
+against the common mistake, not a jail. The sandbox is the jail.
+The rows are pinned in this folder's selftest.sh, on throwaway repos only. This file is maintained
+by hand in the kit (it began as a copy of the author's own guard).
 """
 import json, os, re, shlex, subprocess, sys, time
 
@@ -184,7 +192,23 @@ for _line in strip_heredocs(cmd).splitlines():
 # --- split into shell segments; walk each for a command-position `git` ---
 # heredoc bodies stripped first: a note containing a bare `git push` line as PROSE
 # is data, not an invocation
-segments = [s for s in re.split(r"&&|\|\||;|\||\n", strip_heredocs(cmd)) if s.strip()]
+def _inner_commands(text):
+    """The command strings handed to a shell with `-c` (`bash -c "git reset --hard"`), so the guard
+    reads them too; nested one level deep."""
+    found, tk = [], tok(text)
+    for k, t in enumerate(tk):
+        if os.path.basename(t) in ("bash", "sh", "zsh", "dash"):
+            for j in range(k + 1, min(k + 4, len(tk))):
+                if tk[j].startswith("-") and "c" in tk[j].lstrip("-") and j + 1 < len(tk):
+                    found.append(tk[j + 1])
+                    break
+    return found
+
+
+scan_text = strip_heredocs(cmd)
+for _inner in _inner_commands(scan_text):
+    scan_text += "\n" + strip_heredocs(_inner)
+segments = [s for s in re.split(r"&&|\|\||;|\||\n", scan_text) if s.strip()]
 base_dir = cwd          # tracks `cd X && ...`
 git_invocations = []    # (subcommand, args_after_sub, segment_text, dir_at_invocation)
 
@@ -202,10 +226,12 @@ for seg in segments:
         target = tk[i + 1]
         base_dir = target if os.path.isabs(target) else os.path.normpath(os.path.join(base_dir, target))
         continue
-    if head in ("sudo", "command") and i + 1 < len(tk):
-        i += 1
+    while head in ("sudo", "command", "env", "nohup", "nice", "time", "xargs") and i + 1 < len(tk):
+        i += 1                                   # a wrapper: the real command follows its flags and VAR=x
+        while i < len(tk) - 1 and (tk[i].startswith("-") or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tk[i])):
+            i += 1
         head = tk[i]
-    if head != "git":
+    if os.path.basename(head) != "git":
         continue
     args = tk[i + 1:]
     j, c_path = 0, None
@@ -237,8 +263,17 @@ for seg in segments:
     words = tuple(a for a in tk[i + 1:] if not a.startswith("-"))
     if words[:2] == ("repo", "delete"):
         deny("`gh repo delete` is banned outright — remote repo deletion is user-only.")
-    if words[:1] == ("api",) or words[:2] in (("pr", "merge"), ("release", "delete"),
-                                              ("repo", "archive"), ("repo", "rename")):
+    # `gh api` only READS unless it names a method other than GET or sends fields / a body
+    _flags = tk[i + 1:]
+    _api_writes = words[:1] == ("api",) and (
+        any(f in ("-f", "-F", "--field", "--raw-field", "--input") or f.startswith(("--field=", "--raw-field=", "--input="))
+            for f in _flags)
+        or any((f in ("-X", "--method") and k + 1 < len(_flags) and _flags[k + 1].upper() != "GET")
+               or (f.startswith("--method=") and f.split("=", 1)[1].upper() != "GET")
+               or (f.startswith("-X") and len(f) > 2 and f[2:].upper() != "GET")
+               for k, f in enumerate(_flags)))
+    if _api_writes or words[:2] in (("pr", "merge"), ("release", "delete"),
+                                    ("repo", "archive"), ("repo", "rename")):
         if _is_chained(cmd):
             deny("gh remote-state commands (pr merge / api / release delete / repo archive|"
                  "rename) must be single standalone commands so the permission prompt covers "
@@ -273,33 +308,41 @@ for _sub, _rest, _seg, _dir in git_invocations:
 
 for sub, rest, seg, inv_dir in git_invocations:
     if sub == "restore":
-        deny("`git restore` is banned — undo with an inverse edit, never with git (Edit-to-undo policy).")
+        deny("`git restore` overwrites files with an older version and the uncommitted work is gone for good. "
+             "Undo a change by editing the file back instead.")
     if sub == "checkout":
-        deny("`git checkout` is banned (Edit-to-undo policy). Branch switching uses "
-             "`git switch`; file restores use inverse Edits.")
+        # switching or creating a branch is fine; the forms that OVERWRITE files in the working tree are not
+        _plain = [a for a in rest if not a.startswith("-")]
+        _overwrites = ("--" in rest or "." in rest or any(a in ("-f", "--force", "-p", "--patch") for a in rest)
+                       or len(_plain) > 1
+                       or any(os.path.exists(os.path.join(inv_dir, a)) for a in _plain))
+        if _overwrites:
+            deny("this form of `git checkout` overwrites files in the working tree, and the uncommitted work is "
+                 "gone for good. Undo a change by editing the file back instead. (Switching or creating a "
+                 "branch with `git checkout <branch>` / `-b`, or `git switch`, is allowed.)")
     if sub == "switch" and any(a in ("--discard-changes", "-f", "--force") for a in rest):
-        deny("`git switch --discard-changes/-f/--force` throws away uncommitted work — the exact "
-             "loss the banned `git checkout -f` causes, and this guard recommends `switch` as the "
-             "safe alternative, so the hole was self-inflicted. Plain `git switch` is fine; "
-             "restore files with inverse Edits (Edit-to-undo policy).")
+        deny("`git switch --discard-changes/-f/--force` throws away uncommitted work. Plain `git switch` is "
+             "fine; undo a change by editing the file back.")
     if sub == "clean":
-        deny("`git clean` is banned — it would delete untracked work that git does not protect.")
-    if sub == "reset" and any(a in ("--hard", "--mixed") for a in rest):
-        deny("`git reset --hard/--mixed` is banned — Edit-to-undo policy.")
+        deny("`git clean` deletes untracked files, which git cannot bring back.")
+    if sub == "reset" and any(a in ("--hard", "--merge", "--keep") for a in rest):
+        deny("`git reset --hard/--merge/--keep` rewrites the working tree and uncommitted work is gone for "
+             "good. (`git reset` without these only un-stages, and is allowed.)")
     if sub == "branch" and "-D" in rest:
-        deny("`git branch -D` (force-delete) is user-only.")
+        deny("`git branch -D` deletes a branch even when its commits are not merged anywhere. That is the "
+             "user's call.")
     if sub == "branch" and any(a in ("-f", "--force") for a in rest):
-        deny("`git branch -f/--force` force-moves a branch ref to another commit — "
-             "history rewrite by another name; user-only (Edit-to-undo / "
-             "main-protection).")
+        deny("`git branch -f/--force` moves a branch to another commit, which can orphan the commits it "
+             "pointed at. That is the user's call.")
     if sub == "stash" and rest[:1] and rest[0] in ("drop", "clear"):
         # ASK, not deny: `stash drop` is the standard cleanup after a pop-with-conflicts —
         # a deny would strand a legitimate flow. Ask = the push/merge pattern: autonomy
         # preserved, explicit approval exactly at the loss point.
-        ask(f"`git stash {rest[0]}` discards stashed work (Edit-to-undo class) — "
-            "explicit approval required at the loss point.")
-    if sub == "push" and any(a == "-f" or a.startswith("--force") for a in rest):
-        deny("force-push is banned outright.")
+        ask(f"`git stash {rest[0]}` discards stashed work for good — explicit approval required.")
+    if sub == "push" and any(a in ("-f", "--mirror") or a.startswith("--force") or
+                             (a.startswith("+") and len(a) > 1) for a in rest):
+        deny("force-push is banned outright (`-f`, `--force…`, `--mirror`, or a `+<ref>` refspec): it "
+             "overwrites history on the remote.")
     if sub == "show" and any(t in ("&>", "&>>") or re.match(r"^\d?>{1,2}", t)
                              for t in tok_ops(seg)):
         # operator TOKENS, not `">" in seg` — a quoted `>` (--format="a > b") is not

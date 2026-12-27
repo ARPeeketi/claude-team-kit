@@ -1,5 +1,5 @@
 {
-  "description": "claude-team-kit safeguards: a guard on git commands (push and merge always ask; destructive git is denied).",
+  "description": "claude-team-kit git guard: push and merge always ask; git commands that throw uncommitted work away, and force pushes, are denied; pytest piped through head/tail/grep is denied.",
   "hooks": {
     "PreToolUse": [
       {
